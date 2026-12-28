@@ -141,6 +141,7 @@ $routes->group('admin', ['filter' => 'adminauth', 'namespace' => 'App\Controller
     $routes->get('newsletter',           'Newsletter::index',               ['as' => 'admin-newsletter']);
     $routes->post('newsletter/(:num)/delete','Newsletter::delete/$1',       ['as' => 'admin-newsletter-delete']);
     $routes->get('messages',             'Messages::index',                 ['as' => 'admin-messages']);
+    $routes->post('messages/(:num)/toggle','Messages::toggleRead/$1',       ['as' => 'admin-message-toggle']);
     $routes->post('messages/(:num)/delete','Messages::delete/$1',           ['as' => 'admin-message-delete']);
 
     // Paramètres

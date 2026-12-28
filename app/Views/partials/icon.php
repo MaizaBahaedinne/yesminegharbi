@@ -17,5 +17,10 @@ $paths = [
     'video'     => '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10.500l6-3.500v10l-6-3.500"/>',
     'route'     => '<circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/>',
     'box'       => '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',
+    'home'      => '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+    'quote'     => '<path d="M10 7H5v6h5zM10 13c0 2.500-1.500 4-4 4.500M19 7h-5v6h5zM19 13c0 2.500-1.500 4-4 4.500"/>',
+    'gear'      => '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    'link'      => '<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>',
+    'menu'      => '<path d="M4 7h16M4 12h16M4 17h16"/>',
 ];
 ?><span class="p-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><?= $paths[$name] ?? $paths['file'] ?></svg></span>

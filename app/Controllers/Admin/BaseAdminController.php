@@ -9,7 +9,7 @@ use Psr\Log\LoggerInterface;
 
 abstract class BaseAdminController extends Controller
 {
-    protected $helpers = ['url', 'form', 'text'];
+    protected $helpers = ['url', 'form', 'text', 'admin'];
 
     public function initController(
         RequestInterface $request,
@@ -21,6 +21,7 @@ abstract class BaseAdminController extends Controller
 
     protected function render(string $view, array $data = []): string
     {
+        $data['unread']  = \Config\Database::connect()->table('contact_messages')->where('is_read', 0)->countAllResults();
         $data['content'] = view($view, $data);
         return view('admin/layouts/main', $data);
     }

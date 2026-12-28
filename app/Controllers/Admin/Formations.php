@@ -67,7 +67,7 @@ class Formations extends BaseAdminController
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
         return $this->render('admin/formations/form', [
-            'title'     => 'Modifier formation',
+            'title'     => 'Modifier la formation',
             'formation' => $formation,
         ]);
     }

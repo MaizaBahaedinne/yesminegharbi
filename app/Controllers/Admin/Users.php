@@ -18,7 +18,7 @@ class Users extends BaseAdminController
         $users = $this->model->orderBy('created_at', 'DESC')->findAll();
 
         return $this->render('admin/users/index', [
-            'title' => 'Gestion des utilisateurs',
+            'title' => 'Utilisateurs',
             'users' => $users,
         ]);
     }

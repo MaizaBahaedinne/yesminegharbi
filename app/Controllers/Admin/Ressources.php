@@ -74,7 +74,7 @@ class Ressources extends BaseAdminController
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
         return $this->render('admin/ressources/form', [
-            'title'     => 'Modifier ressource',
+            'title'     => 'Modifier la ressource',
             'ressource' => $ressource,
         ]);
     }
