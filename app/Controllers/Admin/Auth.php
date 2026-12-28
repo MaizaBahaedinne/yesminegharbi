@@ -7,7 +7,7 @@ use CodeIgniter\Controller;
 
 class Auth extends Controller
 {
-    protected $helpers = ['url', 'form'];
+    protected $helpers = ['url', 'form', 'admin'];
 
     public function loginForm()
     {

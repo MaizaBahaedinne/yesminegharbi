@@ -1,32 +1,23 @@
-<div class="card">
-    <div class="card-header">
-        <span><?= count($messages) ?> message(s)</span>
+<?= admin_head('Messages', $unread ? $unread . ' non lu' . ($unread > 1 ? 's' : '') . ' sur ' . count($messages) : '', $messages ? admin_search('Rechercher un message') : '') ?>
+<?php if (empty($messages)): ?>
+<?= admin_empty('Aucun message', 'Les messages envoyés depuis la page Contact arrivent ici.') ?>
+<?php else: ?>
+<div class="a-messages" data-rows>
+  <?php foreach ($messages as $m): $new = empty($m['is_read']); $url = base_url('admin/messages/' . $m['id']); $subject = trim((string) ($m['sujet'] ?? '')); ?>
+  <article class="a-message<?= $new ? ' is-new' : '' ?>" id="message-<?= (int) $m['id'] ?>">
+    <header>
+      <strong><?= esc($m['nom']) ?></strong><a href="mailto:<?= esc($m['email']) ?>"><?= esc($m['email']) ?></a>
+      <?= $new ? admin_badge('Non lu', 'hot') : '' ?>
+      <time><?= admin_date($m['created_at'], 'd/m/Y à H:i') ?></time>
+    </header>
+    <p><?php if ($subject !== ''): ?><b><?= esc($subject) ?></b>
+<?php endif; ?><?= esc($m['message']) ?></p>
+    <div class="a-actions">
+      <?= admin_link('mailto:' . $m['email'] . '?subject=' . rawurlencode('Re : ' . ($subject ?: 'votre message')), 'Répondre par email') ?>
+      <?= admin_post($url . '/toggle', $new ? 'Marquer comme lu' : 'Marquer comme non lu') ?>
+      <?= admin_post($url . '/delete', 'Supprimer', 'Supprimer le message de ' . $m['nom'] . ' ?') ?>
     </div>
-    <table>
-        <thead>
-            <tr><th>Nom</th><th>Email</th><th>Sujet</th><th>Message</th><th>Date</th><th>Action</th></tr>
-        </thead>
-        <tbody>
-        <?php foreach ($messages as $m): ?>
-            <tr>
-                <td><strong><?= esc($m['nom']) ?></strong></td>
-                <td style="font-size:.85rem;color:#666"><?= esc($m['email']) ?></td>
-                <td><?= esc($m['sujet'] ?? '—') ?></td>
-                <td style="max-width:220px;font-size:.85rem;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-                    <?= esc(substr($m['message'] ?? '', 0, 80)) ?>…
-                </td>
-                <td style="color:#999;font-size:.85rem;white-space:nowrap"><?= date('d/m/Y H:i', strtotime($m['created_at'])) ?></td>
-                <td>
-                    <form action="<?= base_url('admin/messages/' . $m['id'] . '/delete') ?>" method="post" onsubmit="return confirm('Supprimer ce message ?')">
-                        <?= csrf_field() ?>
-                        <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
-        <?php endforeach; ?>
-        <?php if (empty($messages)): ?>
-            <tr><td colspan="6" style="text-align:center;color:#999;padding:2rem">Aucun message</td></tr>
-        <?php endif; ?>
-        </tbody>
-    </table>
+  </article>
+  <?php endforeach; ?>
 </div>
+<?php endif; ?>

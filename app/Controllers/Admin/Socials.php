@@ -38,8 +38,14 @@ class Socials extends BaseAdminController
         ];
 
         $data = [];
+        $clear = (array) ($this->request->getPost('clear') ?? []);
         foreach ($keys as $key) {
-            $data[$key] = trim($this->request->getPost($key) ?? '');
+            $value = trim($this->request->getPost($key) ?? '');
+            // Un secret n'est jamais renvoyé au navigateur : champ vide = valeur conservée.
+            if ($value === '' && preg_match('/_(secret|token)$/', $key) && ! in_array($key, $clear, true)) {
+                continue;
+            }
+            $data[$key] = $value;
         }
 
         $this->model->saveAll($data);

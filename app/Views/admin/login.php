@@ -18,7 +18,7 @@
   <?php endif; ?>
   <form action="<?= base_url('admin/login') ?>" method="post">
     <?= csrf_field() ?>
-    <?= admin_field('email', 'Email', old('email'), ['type' => 'email', 'required' => true, 'autocomplete' => 'username']) ?>
+    <?= admin_field('email', 'Email', old('email', '', false), ['type' => 'email', 'required' => true, 'autocomplete' => 'username']) ?>
     <?= admin_field('password', 'Mot de passe', '', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
     <button type="submit" class="a-btn a-btn-main">Se connecter</button>
   </form>

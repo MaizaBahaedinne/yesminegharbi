@@ -6,6 +6,9 @@ use CodeIgniter\Model;
 
 class FormationModel extends Model
 {
+    public const NIVEAUX = ['junior' => 'Junior', 'experimente' => 'Expérimenté', 'tous' => 'Tous niveaux'];
+    public const THEMES  = ['cv' => 'CV', 'entretien' => 'Entretien', 'recrutement' => 'Recrutement', 'branding' => 'Personal branding'];
+
     protected $table      = 'formations';
     protected $primaryKey = 'id';
     protected $returnType = 'array';

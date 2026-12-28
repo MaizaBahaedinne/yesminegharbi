@@ -1,39 +1,24 @@
-<div class="card">
-    <div class="card-header">
-        <span><?= count($formations) ?> formation(s)</span>
-        <a href="<?= base_url('admin/formations/new') ?>" class="btn btn-primary btn-sm">+ Nouvelle formation</a>
-    </div>
-    <table>
-        <thead>
-            <tr><th>Titre</th><th>Niveau</th><th>Thème</th><th>Prix</th><th>Statut</th><th>Actions</th></tr>
-        </thead>
-        <tbody>
-        <?php foreach ($formations as $f): ?>
-            <tr>
-                <td><strong><?= esc($f['titre']) ?></strong></td>
-                <td><?= esc($f['niveau'] ?? '—') ?></td>
-                <td><?= esc($f['theme'] ?? '—') ?></td>
-                <td><?= ($f['prix'] ?? 0) > 0 ? number_format($f['prix'], 0, ',', ' ') . ' TND' : '<span style="color:green">Gratuite</span>' ?></td>
-                <td>
-                    <?php
-                    $badges = ['disponible'=>'badge-green','bientot'=>'badge-blue','archive'=>'badge-grey'];
-                    $labels = ['disponible'=>'Disponible','bientot'=>'Bientôt','archive'=>'Archivée'];
-                    $s = $f['statut'] ?? 'bientot';
-                    ?>
-                    <span class="badge <?= $badges[$s] ?? 'badge-grey' ?>"><?= $labels[$s] ?? $s ?></span>
-                </td>
-                <td style="display:flex;gap:.5rem">
-                    <a href="<?= base_url('admin/formations/' . $f['id'] . '/edit') ?>" class="btn btn-secondary btn-sm">Modifier</a>
-                    <form action="<?= base_url('admin/formations/' . $f['id'] . '/delete') ?>" method="post" onsubmit="return confirm('Supprimer cette formation ?')">
-                        <?= csrf_field() ?>
-                        <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
-        <?php endforeach; ?>
-        <?php if (empty($formations)): ?>
-            <tr><td colspan="6" style="text-align:center;color:#999;padding:2rem">Aucune formation</td></tr>
-        <?php endif; ?>
-        </tbody>
-    </table>
-</div>
+<?php
+$new    = admin_link(base_url('admin/formations/new'), 'Nouvelle formation', 'a-btn-main');
+$status = ['disponible' => ['Disponible', 'ok'], 'bientot' => ['Bientôt', 'hot'], 'archive' => ['Archivée', '']];
+?>
+<?= admin_head('Formations', '', ($formations ? admin_search('Rechercher une formation') : '') . $new) ?>
+<?php if (empty($formations)): ?>
+<?= admin_empty('Aucune formation', 'Créez la fiche, puis ajoutez ses chapitres et ses leçons.', $new) ?>
+<?php else: ?>
+<table class="a-table">
+  <thead><tr><th>Formation</th><th>Niveau</th><th>Thème</th><th class="num">Prix</th><th>Statut</th><th></th></tr></thead>
+  <tbody data-rows>
+  <?php foreach ($formations as $f): $url = base_url('admin/formations/' . $f['id']); [$label, $tone] = $status[$f['statut'] ?? 'bientot'] ?? [$f['statut'], '']; ?>
+    <tr>
+      <td class="a-main-cell"><a href="<?= $url ?>/edit"><?= esc($f['titre']) ?></a></td>
+      <td data-label="Niveau"><?= esc(\App\Models\FormationModel::NIVEAUX[$f['niveau'] ?? ''] ?? ($f['niveau'] ?: '—')) ?></td>
+      <td data-label="Thème"><?= esc(\App\Models\FormationModel::THEMES[$f['theme'] ?? ''] ?? ($f['theme'] ?: '—')) ?></td>
+      <td data-label="Prix" class="num"><?= admin_price($f['prix'] ?? 0) ?></td>
+      <td><?= admin_badge($label, $tone) ?></td>
+      <td><div class="a-row-actions"><?= admin_link($url, 'Programme') ?><?= admin_post($url . '/delete', 'Supprimer', 'Supprimer la formation « ' . $f['titre'] . ' » ?') ?></div></td>
+    </tr>
+  <?php endforeach; ?>
+  </tbody>
+</table>
+<?php endif; ?>

@@ -7,7 +7,7 @@ class Dashboard extends BaseAdminController
     public function index()
     {
         $db    = \Config\Database::connect();
-        $count = static fn (string $table, array|string $where = []): int => $db->table($table)->where($where)->countAllResults();
+        $count = static fn (string $table, array|string $where = []): int => (is_string($where) ? $db->table($table)->where($where, null, false) : $db->table($table)->where($where))->countAllResults();
 
         return $this->render('admin/dashboard', [
             'title'         => 'Tableau de bord',
@@ -28,7 +28,7 @@ class Dashboard extends BaseAdminController
     {
         $noPrice = $count('ressources', ['is_premium' => 1, 'prix <=' => 0]);
         $noFile  = $count('ressources', "COALESCE(fichier_path, '') = '' AND COALESCE(video_url, '') = ''");
-        $empty   = $count('formations', ['statut' => 'disponible', 'NOT EXISTS (SELECT 1 FROM formation_modules m WHERE m.formation_id = formations.id)' => null]);
+        $empty   = $count('formations', "statut = 'disponible' AND id NOT IN (SELECT formation_id FROM modules)");
 
         return array_filter([
             $noFile > 0 ? [$noFile . ($noFile > 1 ? ' ressources n’ont' : ' ressource n’a') . ' ni fichier ni vidéo', 'ressources'] : null,
