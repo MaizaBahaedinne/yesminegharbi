@@ -27,7 +27,8 @@ class Career extends BaseController
     {
         return $this->render('pages/profil-carriere', [
             'page_title'       => lang('Career.name') . ' — Yesmine Gharbi',
-            'page_description' => lang('Career.intro'),
+            'page_description' => lang('Career.landing_intro'),
+            'hasProfile'       => session()->has('user_id') && $this->profiles->current($this->userId(), 'active') !== null,
         ]);
     }
 

@@ -25,7 +25,7 @@ $profiles = [
     'candidates' => [
         'text'  => $h('candidates_text'),
         'cta'   => site_url('cv-ats'),
-        'links' => [[site_url('cv-ats'), lang('Site.vitrine.cv_link'), lang('Site.home.free')]],
+        'links' => [[site_url('cv-ats'), lang('Site.vitrine.cv_link'), lang('Site.home.free')], [site_url('profil-carriere'), lang('Career.name'), lang('Site.home.free')]],
     ],
     'recruiters' => ['text' => $h('recruiters_text'), 'cta' => site_url('ressources'), 'links' => []],
     'companies'  => [
@@ -97,6 +97,17 @@ $profiles['recruiters']['links'][] = [site_url('actualites'), lang('Site.vitrine
   </div>
 </section>
 
+<section class="v-section v-tint" id="profil-carriere">
+  <div class="v-in v-split">
+    <div>
+      <h2><?= lang('Career.home_title') ?></h2>
+      <p class="v-lead"><?= esc(lang('Career.landing_intro')) ?></p>
+      <a href="<?= site_url('profil-carriere') ?>" class="btn-primary"><?= esc(lang('Career.home_link')) ?></a>
+    </div>
+    <?= view('partials/career-demo') ?>
+  </div>
+</section>
+
 <?php if ($formations !== []): ?>
 <section class="v-section" id="formations">
   <div class="v-in">
@@ -121,6 +132,7 @@ $profiles['recruiters']['links'][] = [site_url('actualites'), lang('Site.vitrine
     </div>
     <div class="v-resources">
       <a href="<?= site_url('cv-ats') ?>" class="v-card v-card-cv"><span><?= $t('cv_card') ?></span><small><?= $t('free_tool') ?></small></a>
+      <a href="<?= site_url('profil-carriere') ?>" class="v-card v-card-cv"><span><?= esc(lang('Career.menu_career')) ?></span><small><?= $t('free_tool') ?></small></a>
       <?php foreach ($ressources_free as $r): ?>
       <button type="button" class="v-card v-card-free open-download" data-id="<?= (int) $r['id'] ?>" data-titre="<?= esc($r['titre']) ?>"><span><?= esc($r['titre']) ?></span><small><?= $h('free') ?></small></button>
       <?php endforeach; ?>

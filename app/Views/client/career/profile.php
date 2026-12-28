@@ -25,7 +25,7 @@ $dir      = ($profile['langue'] ?? '') === 'ar' ? 'rtl' : 'ltr';
       <?php if ($draft): ?>
       <p><?= esc(lang('Career.resume_at', [$resumeAt, $total])) ?></p>
       <?php else: ?>
-      <ol class="ck-steps"><?php foreach (lang('Career.landing_steps') as [$title, $text]): ?><li><strong><?= esc($title) ?></strong> <?= esc($text) ?></li><?php endforeach; ?></ol>
+      <ol class="ck-steps"><?php foreach (is_array(lang('Career.own_steps')) ? lang('Career.own_steps') : lang('Career.landing_steps') as [$title, $text]): ?><li><strong><?= esc($title) ?></strong> <?= esc($text) ?></li><?php endforeach; ?></ol>
       <?php endif; ?>
       <button type="submit" class="btn-primary"><?= esc(lang($draft ? 'Career.resume' : 'Career.start')) ?></button>
       <p class="ck-hint"><?= esc(lang('Career.privacy')) ?></p>

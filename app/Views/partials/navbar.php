@@ -17,17 +17,30 @@ $currentLocale = isset($languages[$siteLocale ?? '']) ? $siteLocale : 'fr';
 $navLinks = [
   ['formations',  'training',  ['formations']],
   ['ressources',  'resources', ['ressources', 'ressources-gratuites', 'ressources-premium']],
-  ['cv-ats',      'cv',        ['cv-ats']],
+  ['cv-ats',      'cv',        ['cv-ats'], 'tool'],
+  ['profil-carriere', 'career', ['profil-carriere'], 'tool'],
   ['entreprises', 'companies', ['entreprises']],
   ['actualites',  'news',      ['actualites']],
   ['a-propos',    'about',     ['a-propos']],
 ];
+$tools = array_filter($navLinks, static fn (array $link): bool => isset($link[3]));
+$onTool = in_array($seg, array_column($tools, 0), true);
 ?>
 <nav class="topbar" aria-label="Navigation principale">
   <a href="<?= site_url('/') ?>" class="nav-logo" aria-label="<?= esc($brandHomeLabel) ?>"><span class="nav-brand-name"><?= esc($isArabic ? 'ياسمين' : 'Yesmine') ?> <span><?= esc($isArabic ? 'الغربي' : 'Gharbi') ?></span></span></a>
 
   <ul class="topbar-links">
-    <?php foreach ($navLinks as [$path, $label, $segments]): ?>
+    <?php foreach ($navLinks as $i => [$path, $label, $segments]): ?>
+    <?php if (isset($navLinks[$i][3])): if ($i !== array_key_first($tools)) { continue; } ?>
+    <li><details class="topbar-drop topbar-tools" data-dropdown>
+      <summary<?= $onTool ? ' class="active"' : '' ?>><?= esc(lang('Site.nav.tools')) ?> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+      <ul class="topbar-panel">
+        <?php foreach ($tools as [$toolPath, $toolLabel]): ?>
+        <li><a href="<?= site_url($toolPath) ?>"<?= $seg === $toolPath ? ' aria-current="page"' : '' ?>><strong><?= esc(lang('Site.nav.' . $toolLabel)) ?></strong><span><?= esc(lang('Career.menu_' . $toolLabel)) ?></span></a></li>
+        <?php endforeach; ?>
+      </ul>
+    </details></li>
+    <?php continue; endif; ?>
     <li><a href="<?= site_url($path) ?>"<?= in_array($seg, $segments, true) ? ' class="active" aria-current="page"' : '' ?>><?= esc(lang('Site.nav.' . $label)) ?></a></li>
     <?php endforeach; ?>
   </ul>
