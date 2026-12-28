@@ -48,25 +48,18 @@ foreach ($ressources_rh as $r) {
 $profiles['recruiters']['links'][] = [site_url('entreprises'), lang('Site.home.recruiter_3'), ''];
 $profiles['recruiters']['links'][] = [site_url('actualites'), lang('Site.vitrine.news_link'), lang('Site.vitrine.read')];
 
-// Illustration used when a training has no cover image.
-$covers = [
-    'cv'          => '<rect width="400" height="210" fill="#EA2E00"/><path d="M120 40h130l40 40v170H120z" fill="#fff"/><path d="M250 40v40h40z" fill="#f6c3b4"/><circle cx="160" cy="92" r="18" fill="#17332f"/><path d="M190 84h50M190 100h40M142 130h126M142 150h126M142 170h90M142 190h110" stroke="#17332f" stroke-width="7"/>',
-    'entretien'   => '<rect width="400" height="210" fill="#17332f"/><path d="M60 50h170a16 16 0 0 1 16 16v60a16 16 0 0 1-16 16H120l-34 30v-30H60a16 16 0 0 1-16-16V66a16 16 0 0 1 16-16z" fill="#9DBDB8"/><path d="M210 100h130a16 16 0 0 1 16 16v44a16 16 0 0 1-16 16h-14v26l-30-26h-86a16 16 0 0 1-16-16v-44a16 16 0 0 1 16-16z" fill="#fff"/><path d="M74 82h130M74 106h90M224 130h100M224 150h60" stroke="#17332f" stroke-width="7"/>',
-    'branding'    => '<rect width="400" height="210" fill="#9DBDB8"/><rect x="80" y="44" width="240" height="200" rx="14" fill="#fff"/><path d="M80 58a14 14 0 0 1 14-14h212a14 14 0 0 1 14 14v44H80z" fill="#17332f"/><circle cx="134" cy="104" r="32" fill="#EA2E00" stroke="#fff" stroke-width="7"/><path d="M184 124h100M104 160h180M104 182h130" stroke="#17332f" stroke-width="7"/>',
-];
-$covers['recrutement'] = $covers['branding'];
 ?>
 
 <noscript><style>.v-panel[hidden]{display:block}</style></noscript>
 <section class="v-hero">
   <div class="v-in v-hero-grid">
     <div class="v-hero-main">
-      <h1><?= $t('question') ?></h1>
+      <h1><?= lang('Site.vitrine.question') ?></h1>
       <p class="v-lead"><?= $t('lead') ?></p>
 
       <div class="v-tabs" role="tablist" aria-label="<?= $t('profile_label') ?>">
         <?php foreach (array_keys($profiles) as $key): ?>
-        <button type="button" class="v-tab" role="tab" id="tab-<?= $key ?>" aria-controls="panel-<?= $key ?>" aria-selected="<?= $key === 'candidates' ? 'true' : 'false' ?>"><?= $t('tab_' . $key) ?></button>
+        <button type="button" class="v-tab" role="tab" id="tab-<?= $key ?>" aria-controls="panel-<?= $key ?>" aria-selected="<?= $key === 'candidates' ? 'true' : 'false' ?>"><?= view('partials/icon', ['name' => ['candidates' => 'user', 'recruiters' => 'users', 'companies' => 'building'][$key]]) ?><?= $t('tab_' . $key) ?></button>
         <?php endforeach; ?>
       </div>
       <?php foreach ($profiles as $key => $profile): ?>
@@ -83,6 +76,7 @@ $covers['recrutement'] = $covers['branding'];
     </div>
     <div class="v-portrait">
       <img src="<?= base_url('assets/img/yesmine-hero.png') ?>" width="707" height="1052" alt="Yesmine Gharbi" fetchpriority="high">
+      <p><strong><?= $h('about_title') ?></strong> <?= $h('about_role') ?></p>
     </div>
   </div>
 </section>
@@ -90,8 +84,7 @@ $covers['recrutement'] = $covers['branding'];
 <section class="v-about" id="apropos">
   <div class="v-in v-split">
     <div>
-      <h2><?= $h('about_title') ?></h2>
-      <p class="v-role"><?= $h('about_role') ?></p>
+      <h2><?= lang('Site.home.hero_title') ?></h2>
       <p><?= $h('about_p1') ?></p>
     </div>
     <?php if ($networks !== []): ?>
@@ -108,26 +101,12 @@ $covers['recrutement'] = $covers['branding'];
 <section class="v-section" id="formations">
   <div class="v-in">
     <div class="v-head">
-      <h2><?= esc(strip_tags(lang('Site.home.training_title'))) ?></h2>
+      <h2><?= lang('Site.home.training_title') ?></h2>
       <a href="<?= site_url('formations') ?>"><?= $t('trainings_link') ?></a>
     </div>
     <div class="v-trainings">
       <?php foreach ($formations as $f): ?>
-      <a href="<?= site_url('formations/' . $f['slug']) ?>" class="v-training">
-        <?php if (! empty($f['cover_image'])): ?>
-        <img src="<?= base_url('assets/covers/' . esc($f['cover_image'], 'url')) ?>" alt="" loading="lazy">
-        <?php else: ?>
-        <svg viewBox="0 0 400 210" aria-hidden="true"><?= $covers[$f['theme']] ?? $covers['cv'] ?></svg>
-        <?php endif; ?>
-        <div class="v-training-body">
-          <h3><?= esc($f['titre']) ?></h3>
-          <p><?= esc($f['description_courte']) ?></p>
-          <div class="v-meta">
-            <span><?= (int) $f['modules_count'] > 1 ? (int) $f['modules_count'] . ' ' . $t('modules') : esc($f['heures']) ?></span>
-            <strong><?= $f['statut'] === 'disponible' ? esc($price($f)) : $h('coming_soon') ?></strong>
-          </div>
-        </div>
-      </a>
+      <?= view('partials/training-card', ['f' => $f]) ?>
       <?php endforeach; ?>
     </div>
   </div>
@@ -137,7 +116,7 @@ $covers['recrutement'] = $covers['branding'];
 <section class="v-section v-tint" id="ressources">
   <div class="v-in">
     <div class="v-head">
-      <h2><?= $t('resources_heading') ?></h2>
+      <h2><?= lang('Site.vitrine.resources_heading') ?></h2>
       <a href="<?= site_url('ressources') ?>"><?= $t('resources_link') ?></a>
     </div>
     <div class="v-resources">
@@ -156,7 +135,7 @@ $covers['recrutement'] = $covers['branding'];
 <section class="v-section" id="entreprises">
   <div class="v-in">
     <div class="v-head">
-      <h2><?= $h('partners_tag') ?></h2>
+      <h2><?= lang('Site.home.partners_tag') ?></h2>
       <a href="<?= site_url('entreprises') ?>"><?= $t('partners_link') ?></a>
     </div>
     <ul class="v-logos">
@@ -171,7 +150,7 @@ $covers['recrutement'] = $covers['branding'];
 <?php if (! empty($testimonials)): ?>
 <section class="v-section v-tint" id="temoignages">
   <div class="v-in">
-    <div class="v-head"><h2><?= $h('testimonials_title') ?></h2></div>
+    <div class="v-head"><h2><?= lang('Site.home.testimonials_title') ?></h2></div>
     <div class="v-quotes">
       <?php foreach ($testimonials as $testimonial): ?>
       <figure>
@@ -186,7 +165,7 @@ $covers['recrutement'] = $covers['branding'];
 
 <section class="v-newsletter" id="newsletter">
   <div class="v-in v-split">
-    <h2><?= $h('newsletter_title') ?></h2>
+    <h2><?= lang('Site.home.newsletter_title') ?></h2>
     <div>
       <p><?= $h('newsletter_text') ?></p>
       <form class="v-form" id="newsletterForm" novalidate>

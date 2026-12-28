@@ -56,7 +56,7 @@ $hint = 'font-size:13px;color:var(--gris);margin:-.25rem 0 1rem';
 <style>
   .cv-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
   @media (max-width:700px){.cv-grid{grid-template-columns:1fr !important}}
-  .cv-editor h2{font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:1.25rem;margin-bottom:.5rem}
+  .cv-editor h2{font-family:'Poppins','Noto Sans Arabic',sans-serif;font-size:1.25rem;margin-bottom:.5rem}
 </style>
 
 <section class="page-header" style="background:var(--noir)">
@@ -141,7 +141,7 @@ $hint = 'font-size:13px;color:var(--gris);margin:-.25rem 0 1rem';
     <div style="position:sticky;bottom:0;background:var(--beige);padding:1rem 0;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:flex-end;border-top:1px solid var(--beige-dark)">
       <button type="submit" name="next" value="stay" class="btn-secondary">Enregistrer</button>
       <button type="submit" name="next" value="preview" class="btn-secondary">Enregistrer et prévisualiser</button>
-      <button type="submit" name="next" value="ats" class="btn-primary">Enregistrer et tester (ATS) →</button>
+      <button type="submit" name="next" value="ats" class="btn-primary">Enregistrer et tester (ATS)</button>
     </div>
   </form>
 </section>

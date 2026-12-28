@@ -25,6 +25,19 @@ class SettingsModel extends Model
         return $out;
     }
 
+    /** Total des abonnés saisis dans les réglages (« 83K », « 1,2M »…), ex. « 215K ». */
+    public static function totalFollowers(array $settings): string
+    {
+        $total = 0.0;
+        foreach (['instagram', 'tiktok', 'linkedin', 'facebook'] as $network) {
+            if (preg_match('/([\d.,]+)\s*([KM]?)/i', (string) ($settings[$network . '_followers'] ?? ''), $m)) {
+                $total += (float) str_replace(',', '.', $m[1]) * ['' => 1, 'K' => 1e3, 'M' => 1e6][strtoupper($m[2])];
+            }
+        }
+
+        return $total >= 1000 ? floor($total / 1000) . 'K' : (string) (int) $total;
+    }
+
     /** Sauvegarde un tableau clé => valeur (INSERT OR UPDATE) */
     public function saveAll(array $data): void
     {

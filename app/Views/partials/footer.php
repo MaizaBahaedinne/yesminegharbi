@@ -72,11 +72,11 @@
         <label for="dl_situation_actuelle">Situation actuelle</label>
         <select id="dl_situation_actuelle" name="situation_actuelle" class="form-input" required>
           <option value="" selected disabled>Choisissez votre situation</option>
-          <option value="Etudiant(e)">Etudiant(e)</option>
-          <option value="Salarie">Salarier</option>
+          <option value="Etudiant(e)">Étudiant(e)</option>
+          <option value="Salarie">Salarié(e)</option>
           <option value="Chef d'entreprise">Chef d'entreprise</option>
           <option value="Freelance">Freelance</option>
-          <option value="A la recherche d'une nouvelle opportunite">A la recherche d'une nouvelle opportunite</option>
+          <option value="A la recherche d'une nouvelle opportunite">À la recherche d’une nouvelle opportunité</option>
           <option value="Recruteur">Recruteur</option>
         </select>
       </div>
@@ -85,7 +85,7 @@
         <input type="email" id="dl_email" name="email" class="form-input" placeholder="votre@email.com" required>
       </div>
       <div id="downloadMsg"></div>
-      <button type="submit" class="btn-primary" style="width:100%;justify-content:center">Créer mon accès →</button>
+      <button type="submit" class="btn-primary" style="width:100%;justify-content:center">Créer mon accès</button>
       <button type="button" id="backToChoiceFromRegister" class="btn-secondary" style="width:100%;justify-content:center;margin-top:.6rem">Retour</button>
       <p style="font-size:12px;color:var(--gris);margin-top:10px;text-align:center">Un lien d’activation vous sera envoyé pour accéder à la ressource.</p>
     </form>

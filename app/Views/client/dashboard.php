@@ -19,7 +19,7 @@
             <?php endif; ?>
 
             <div style="background:#fff;border-radius:16px;padding:2rem;box-shadow:0 4px 16px rgba(0,0,0,.06);margin-bottom:1.5rem">
-                <h2 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;margin-bottom:1.5rem;font-size:1.4rem">Gestion de mon profil</h2>
+                <h2 style="font-family:'Poppins','Noto Sans Arabic',sans-serif;margin-bottom:1.5rem;font-size:1.4rem">Gestion de mon profil</h2>
 
                 <form action="<?= base_url('mon-compte/profil') ?>" method="post">
                     <?= csrf_field() ?>
@@ -64,7 +64,7 @@
             </div>
 
             <div style="background:#fff;border-radius:16px;padding:2rem;box-shadow:0 4px 16px rgba(0,0,0,.06)">
-                <h2 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;margin-bottom:1.5rem;font-size:1.4rem">Changer mon mot de passe</h2>
+                <h2 style="font-family:'Poppins','Noto Sans Arabic',sans-serif;margin-bottom:1.5rem;font-size:1.4rem">Changer mon mot de passe</h2>
 
                 <form action="<?= base_url('mon-compte/mot-de-passe') ?>" method="post">
                     <?= csrf_field() ?>

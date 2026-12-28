@@ -8,8 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!reduceMotion && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('motion-ready');
     const revealTargets = document.querySelectorAll([
-      '.section-header', '.formation-card', '.b2b-service', '.b2b-stat-card',
-      '.partners-heading', '.partner-logo-slide', '.partner-reel-slide'
+      '.v-training', '.p-resource', '.partner-reel-slide'
     ].join(','));
     const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
@@ -30,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* ─── Home: profile tabs ───────────────────── */
+  /* ─── Tabs (home profiles, login / sign-up) ───────────────────── */
   const profileTabs = Array.from(document.querySelectorAll('.v-tab'));
   if (profileTabs.length) {
     const selectTab = (tab, focus) => {
@@ -52,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
         selectTab(profileTabs[(index + step + profileTabs.length) % profileTabs.length], true);
       });
     });
-    selectTab(profileTabs[0], false);
+    selectTab(profileTabs.find((tab) => tab.getAttribute('aria-selected') === 'true') || profileTabs[0], false);
   }
 
   document.querySelectorAll('[data-carousel]').forEach((track) => {
@@ -387,7 +386,7 @@ document.addEventListener('DOMContentLoaded', () => {
         msgEl.textContent = 'Une erreur est survenue. Réessayez.';
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Recevoir le lien →';
+        btn.textContent = 'Créer mon accès';
       }
     });
   }
@@ -399,6 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const msgEl = form.querySelector('#newsletterMsg') || form.nextElementSibling;
       const btn   = form.querySelector('button[type="submit"]');
       const data  = new FormData(form);
+      const label = btn ? btn.textContent : '';
 
       if (btn) { btn.disabled = true; btn.textContent = '…'; }
 
@@ -414,7 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch {
         if (msgEl) { msgEl.className = 'alert alert-error'; msgEl.textContent = 'Erreur réseau.'; }
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'Je m\'abonne'; }
+        if (btn) { btn.disabled = false; btn.textContent = label; }
       }
     });
   });
@@ -446,7 +446,7 @@ document.addEventListener('DOMContentLoaded', () => {
         msgEl.textContent = 'Erreur réseau. Réessayez.';
       } finally {
         btn.disabled    = false;
-        btn.textContent = 'Envoyer le message →';
+        btn.textContent = 'Envoyer le message';
       }
     });
   }
