@@ -39,6 +39,12 @@
 .cv-add { min-height: 42px; margin-top: 18px; padding: 0 18px; border: 1px solid var(--noir); border-radius: 99px; background: none; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
 .cv-add:hover { background: var(--noir); color: #fff; }
 
+.cv-offer { border: 2px solid var(--sauge); }
+.cv-offer-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.cv-offer-actions button { min-height: 44px; padding: 0 20px; border: 1px solid var(--rouge); border-radius: 99px; background: var(--rouge); color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.cv-offer-actions button + button { background: none; border-color: var(--noir); color: var(--noir); }
+.cv-offer small { display: block; margin-top: 12px; font-size: 14px; color: var(--gris); }
+
 .cv-preview { position: sticky; top: calc(var(--cv-nav) + var(--cv-bar) + 24px); max-height: calc(100vh - var(--cv-nav) - var(--cv-bar) - 48px); overflow-y: auto; scrollbar-width: thin; background: #fff; box-shadow: 0 10px 34px rgba(60, 40, 10, .16); }
 .cv-app.is-switching .cv-cols { opacity: .5; pointer-events: none; }
 

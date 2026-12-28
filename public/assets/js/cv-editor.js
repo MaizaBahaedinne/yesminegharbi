@@ -98,11 +98,13 @@
     return ok;
   }
 
-  async function switchLang(next) {
-    const lang = next.slice(5);
-    if (lang === form().elements.cv_lang.value) return;
+  // Changement de langue ou traduction : le serveur renvoie l'éditeur à jour, on le remplace sur place.
+  async function reload(next) {
+    const translating = next.startsWith('translate:');
+    if (next === 'lang:' + form().elements.cv_lang.value || app().classList.contains('is-switching')) return;
     app().classList.add('is-switching');
     if (!(await save())) { app().classList.remove('is-switching'); return; }
+    if (translating) setState('Traduction en cours…');
     try {
       const view = app().dataset.view;
       const page = new DOMParser().parseFromString(await (await post(next)).text(), 'text/html');
@@ -113,11 +115,11 @@
       show(view);
       dirty = false;
       document.querySelector('.cv-langs [aria-pressed="true"]').focus({ preventScroll: true });
-      const notice = document.querySelector('.cv-editor .alert');
+      const notice = document.querySelector('.cv-editor :is(.alert, .cv-offer)');
       if (notice) notice.scrollIntoView({ block: 'center' });
     } catch (error) {
       app().classList.remove('is-switching');
-      setState('Changement de langue impossible, réessayez', true);
+      setState(translating ? 'Traduction impossible, réessayez' : 'Changement de langue impossible, réessayez', true);
     }
   }
 
@@ -141,7 +143,7 @@
     if (event.target.id !== 'cvForm') return;
     event.preventDefault();
     const next = event.submitter ? event.submitter.value : 'stay';
-    if (next.startsWith('lang:')) switchLang(next);
+    if (next !== 'stay') reload(next);
     else save();
   });
   document.addEventListener('click', async function (event) {

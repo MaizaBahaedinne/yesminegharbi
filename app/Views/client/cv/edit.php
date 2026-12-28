@@ -91,8 +91,21 @@ $repeat = static function (string $key, string $title, string $hint, string $add
       <?php foreach (['success', 'error'] as $kind): if (session()->getFlashdata($kind)): ?>
       <div class="alert alert-<?= $kind ?>" role="status"><?= esc(session()->getFlashdata($kind)) ?></div>
       <?php endif; endforeach; ?>
-      <?php if ($from = session()->getFlashdata('cv_copied_from')): ?>
-      <div class="alert alert-success" role="status">Version <?= esc(CvModel::LANGUES[$lang]) ?> créée à partir de la version <?= esc($from) ?>. Les titres de rubriques sont déjà traduits ; il vous reste à traduire vos textes.</div>
+      <?php if ($sources): ?>
+      <section class="cv-block cv-offer">
+        <h2>Version <?= ['fr' => 'française', 'en' => 'anglaise', 'ar' => 'arabe'][$lang] ?> vierge</h2>
+        <?php if ($canTranslate): ?>
+        <p>Remplissez-la vous-même, ou partez d’une traduction automatique que vous pourrez modifier.</p>
+        <div class="cv-offer-actions">
+          <?php foreach ($sources as $code): ?>
+          <button type="submit" name="next" value="translate:<?= $code ?>">Traduire depuis <?= ['fr' => 'le français', 'en' => 'l’anglais', 'ar' => 'l’arabe'][$code] ?></button>
+          <?php endforeach; ?>
+        </div>
+        <small>Vos textes sont envoyés à DeepL, sans votre nom, vos coordonnées, ni les noms d’entreprises et d’écoles.</small>
+        <?php else: ?>
+        <p>Vos autres versions sont conservées. Remplissez celle-ci dans sa langue.</p>
+        <?php endif; ?>
+      </section>
       <?php endif; ?>
 
       <section class="cv-block">

@@ -54,15 +54,14 @@ class CvModel extends Model
 
     /**
      * Enregistre la version $lang, puis active $switchTo si une autre langue est demandée.
-     * Une langue encore absente part d'une copie de la version enregistrée. Renvoie true dans ce cas.
+     * Une langue encore absente s'ouvre vierge, avec seulement le nom et les coordonnées.
      */
-    public function saveVersion(array $cv, string $titre, string $lang, array $data, ?string $switchTo = null): bool
+    public function saveVersion(array $cv, string $titre, string $lang, array $data, ?string $switchTo = null): void
     {
         $all = [$cv['langue'] => $cv['data']] + $cv['versions'];
         $all[$lang] = $data;
         $active  = $switchTo ?? $lang;
-        $created = ! isset($all[$active]);
-        $all[$active] ??= $data;
+        $all[$active] ??= self::withDefaults(['personal' => ['full_name' => $data['personal']['full_name']]]);
 
         foreach ($all as &$version) {
             foreach (self::SHARED as $key) {
@@ -78,8 +77,13 @@ class CvModel extends Model
             'langue' => $active,
             'data'   => json_encode($current + ($all ? ['langs' => $all] : []), JSON_UNESCAPED_UNICODE),
         ]);
+    }
 
-        return $created;
+    /** Vrai si la version ne contient que le nom et les coordonnées. */
+    public static function isBlank(array $d): bool
+    {
+        return $d['personal']['headline'] === '' && $d['summary'] === '' && ! $d['experiences'] && ! $d['education']
+            && ! $d['skills'] && ! $d['languages'] && ! $d['certifications'];
     }
 
     public function findOwned(int $id, int $userId): ?array

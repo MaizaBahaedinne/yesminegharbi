@@ -3,11 +3,14 @@
 namespace App\Controllers\Client;
 
 use App\Controllers\BaseController;
+use App\Libraries\AttemptLimiter;
 use App\Libraries\CvAtsScorer;
 use App\Libraries\CvDocx;
+use App\Libraries\CvTranslator;
 use App\Models\CvAtsTestModel;
 use App\Models\CvModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
+use CodeIgniter\HTTP\RedirectResponse;
 
 class Cv extends BaseController
 {
@@ -97,6 +100,11 @@ class Cv extends BaseController
         return $this->render('client/cv/edit', [
             'page_title' => $cv['titre'] . ' — Mes CV',
             'cv'         => $cv,
+            // Version vierge : langues déjà remplies d'où l'on peut partir.
+            'sources'    => CvModel::isBlank($cv['data'])
+                ? array_keys(array_filter($cv['versions'], static fn ($version) => ! CvModel::isBlank($version)))
+                : [],
+            'canTranslate' => CvTranslator::isConfigured(),
         ]);
     }
 
@@ -117,7 +125,7 @@ class Cv extends BaseController
         $switchTo = str_starts_with($next, 'lang:') ? substr($next, 5) : null;
         $switchTo = isset(CvModel::LANGUES[$switchTo ?? '']) ? $switchTo : null;
 
-        $created = $this->cvs->saveVersion($cv, $titre, $lang, $data, $switchTo);
+        $this->cvs->saveVersion($cv, $titre, $lang, $data, $switchTo);
 
         if ($next === 'autosave') {
             return $this->response->setJSON([
@@ -126,11 +134,32 @@ class Cv extends BaseController
         }
 
         $redirect = redirect()->to(base_url('mon-compte/cv/' . $id));
-        if ($created) {
-            return $redirect->with('cv_copied_from', CvModel::LANGUES[$lang]);
+        if (str_starts_with($next, 'translate:')) {
+            return $this->translate($redirect, $id, $titre, $lang, substr($next, 10));
         }
 
         return $switchTo !== null ? $redirect : $redirect->with('success', 'CV enregistré.');
+    }
+
+    /** Remplit la version $lang, déjà enregistrée, à partir de la version $from. */
+    private function translate(RedirectResponse $redirect, int $id, string $titre, string $lang, string $from): RedirectResponse
+    {
+        $cv     = $this->owned($id);
+        $source = $from !== $lang ? ($cv['versions'][$from] ?? null) : null;
+        if ($source === null || ! CvTranslator::isConfigured()) {
+            return $redirect->with('error', 'Traduction indisponible pour le moment.');
+        }
+        if (! AttemptLimiter::allow('cv-translate', (string) $this->userId(), 10, DAY)) {
+            return $redirect->with('error', 'Limite de traductions atteinte pour aujourd’hui. Réessayez demain.');
+        }
+
+        $data = (new CvTranslator())->fill($cv['data'], $source, $from, $lang);
+        if ($data === null) {
+            return $redirect->with('error', 'La traduction n’a pas abouti. Votre CV n’a pas changé : réessayez dans quelques minutes.');
+        }
+        $this->cvs->saveVersion($cv, $titre, $lang, $data);
+
+        return $redirect->with('success', 'Traduction terminée. Relisez les textes et modifiez-les si besoin.');
     }
 
     public function delete(int $id)
