@@ -65,7 +65,7 @@ $spoken = $question . ($isChoice ? ' ' . implode(', ', lang('Career.options.' . 
         <button type="submit" name="next" value="go" class="btn-primary"><?= esc(lang($n === $total ? 'Career.finish' : 'Career.next')) ?></button>
         <?php if ($key !== 'job'): ?><button type="submit" name="next" value="skip" class="ck-link"><?= esc(lang('Career.skip')) ?></button><?php endif; ?>
       </div>
-      <p class="ck-hint"><?= esc(lang('Career.saved_hint')) ?><?php if ($voice && ! $isChoice): ?> <?= esc(lang('Career.voice.privacy')) ?><?php endif; ?></p>
+      <p class="ck-hint"><?= esc(lang('Career.saved_hint') . ' ' . lang('Career.review.reads')) ?><?php if ($voice && ! $isChoice): ?> <?= esc(lang('Career.voice.privacy')) ?><?php endif; ?></p>
     </form>
     <div class="ck-top ck-foot">
       <?php if ($n > 1): ?><a href="<?= site_url('mon-compte/profil-carriere/questions/' . ($n - 1)) ?>"><?= esc(lang('Career.previous')) ?></a><?php else: ?><span></span><?php endif; ?>

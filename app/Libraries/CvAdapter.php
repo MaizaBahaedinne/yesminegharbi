@@ -101,7 +101,7 @@ class CvAdapter
     }
 
     /** « J'ai créé un outil » devient « Créé un outil », la forme attendue dans un CV. */
-    private function asBullet(string $text): string
+    public function asBullet(string $text): string
     {
         $text = trim(preg_replace('/\s+/u', ' ', $text));
         $cut  = preg_replace('/^j[’\']ai\s+(?!été|eu\b|toujours|déjà|souvent|\d)(?=\p{L})/iu', '', $text);

@@ -81,6 +81,7 @@ $routes->post('/mon-compte/profil-carriere/questions/(:num)', 'Client\Career::an
 $routes->post('/mon-compte/profil-carriere/transcrire',       'Client\Career::transcribe',   ['as' => 'career-voice']);
 $routes->get('/mon-compte/profil-carriere/version/(:num)',    'Client\Career::version/$1',   ['as' => 'career-version']);
 $routes->post('/mon-compte/profil-carriere/supprimer',        'Client\Career::delete',       ['as' => 'career-delete']);
+$routes->post('/mon-compte/profil-carriere/envoyer',          'Client\Career::submit',       ['as' => 'career-submit']);
 $routes->get('/mon-compte/cv/test/(:num)/adapter',            'Client\Career::adaptForm/$1', ['as' => 'cv-adapt']);
 $routes->post('/mon-compte/cv/test/(:num)/adapter',           'Client\Career::adapt/$1',     ['as' => 'cv-adapt-run']);
 
@@ -164,6 +165,10 @@ $routes->group('admin', ['filter' => 'adminauth', 'namespace' => 'App\Controller
     $routes->post('parametres/update',   'Parametres::update',              ['as' => 'admin-parametres-update']);
 
     // Utilisateurs
+    $routes->get('validations',          'CareerReviews::index',            ['as' => 'admin-reviews']);
+    $routes->get('validations/(:num)',   'CareerReviews::show/$1',          ['as' => 'admin-review']);
+    $routes->post('validations/(:num)',  'CareerReviews::save/$1',          ['as' => 'admin-review-save']);
+
     $routes->get('users',                'Users::index',                    ['as' => 'admin-users']);
     $routes->post('users/(:num)/toggle', 'Users::toggleStatus/$1',         ['as' => 'admin-user-toggle']);
 

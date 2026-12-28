@@ -20,7 +20,9 @@ $t    = static fn (string $key, array $args = []): string => esc(lang('Career.ad
   <div class="ck-wide">
     <?= view('partials/flash') ?>
 
-    <?php if (! $profile): ?>
+    <?php if ($waiting): ?>
+    <p class="ck-note"><?= $t('waiting') ?> <a href="<?= site_url('mon-compte/profil-carriere') ?>"><?= esc(lang('Career.back')) ?></a></p>
+    <?php elseif (! $profile): ?>
     <div class="ck-card ck-use">
       <div><h2><?= $t('no_profile') ?></h2><p><?= $t('no_profile_text') ?></p></div>
       <a href="<?= site_url('mon-compte/profil-carriere?offre=' . $test['id']) ?>" class="btn-primary"><?= esc(lang('Career.start')) ?></a>
@@ -76,6 +78,7 @@ $t    = static fn (string $key, array $args = []): string => esc(lang('Career.ad
         <label class="ck-check"><input type="radio" name="target" value="same"> <span><?= $t('target_same') ?></span></label>
         <?php else: ?><p><?= $t('no_room', [CvModel::MAX_FREE_CV]) ?></p><?php endif; ?>
         <div class="ck-actions"><button type="submit" class="btn-primary"><?= $t('submit') ?></button></div>
+        <p class="ck-hint"><?= $t('shared') ?></p>
       </div>
     </form>
   </div>

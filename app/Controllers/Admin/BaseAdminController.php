@@ -37,6 +37,9 @@ abstract class BaseAdminController extends Controller
         $db = \Config\Database::connect();
         $data['unread']        = $db->table('contact_messages')->where('is_read', 0)->countAllResults();
         $data['notifications'] = $db->table('contact_messages')->select('id, nom, message, created_at')->where('is_read', 0)->orderBy('created_at', 'DESC')->limit(5)->get()->getResultArray();
+        $reviews = new \App\Models\CareerReviewModel();
+        $data['toReview']      = $reviews->where('status', 'pending')->countAllResults();
+        $data['reviewNotes']   = $data['toReview'] ? $reviews->listing('pending', 5) : [];
         $data['content'] = view($view, $data);
         return view('admin/layouts/main', $data);
     }

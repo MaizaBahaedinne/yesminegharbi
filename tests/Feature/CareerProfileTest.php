@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Libraries\CareerInterview;
 use App\Libraries\CvAdapter;
 use App\Models\CareerProfileModel;
+use App\Models\CareerReviewModel;
 use App\Models\CvAtsTestModel;
 use App\Models\CvModel;
 
@@ -146,6 +147,11 @@ class CareerProfileTest extends DatabaseFeatureTestCase
         $this->assertTrue(CvAdapter::isWeak($result));
 
         $page = $this->withSession($this->sessionFor($this->user))->get('mon-compte/cv/test/' . $test['id'] . '/adapter');
+        $page->assertDontSee('Créé un tableau Excel de sourcing');
+        $reviews = new CareerReviewModel();
+        $reviews->where('user_id', $this->user['id'])->set(['status' => 'approved'])->update();
+
+        $page = $this->withSession($this->sessionFor($this->user))->get('mon-compte/cv/test/' . $test['id'] . '/adapter');
         $page->assertSee('Créé un tableau Excel de sourcing');
         $page->assertSee('salariés');
 
@@ -163,8 +169,88 @@ class CareerProfileTest extends DatabaseFeatureTestCase
         $this->assertSame(['onboarding'], $data['skills']);
         $this->assertSame('Recruteuse IT', $data['personal']['headline']);
 
+        $review = $reviews->of('cv', (int) $copy['id']);
+        $this->assertSame('pending', $review['status']);
+        $this->admin()->get('admin/validations/' . $review['id'])->assertSee('Créé un outil de sourcing');
+        $this->decide($review, ['decision' => 'approved', 'advice' => 'Beau travail']);
+        $this->withSession($this->sessionFor($this->user))->get('mon-compte/cv/' . $copy['id'])->assertSee('Beau travail');
+
         $this->user = $this->createUser();
         $this->expectException(\CodeIgniter\Exceptions\PageNotFoundException::class);
         $this->send($url, ['headline' => '1']);
+    }
+
+    private function admin(): self
+    {
+        return $this->withSession(['admin_logged_in' => true, 'admin_email' => 'admin@example.com']);
+    }
+
+    private function decide(array $review, array $data)
+    {
+        return $this->admin()->csrfPost('admin/validations/' . $review['id'], $data);
+    }
+
+    public function testEveryProfileWaitsForYesmineAndThePlanStaysHiddenUntilApproved(): void
+    {
+        $this->user = $this->createUser();
+        $id      = (int) $this->user['id'];
+        $reviews = new CareerReviewModel();
+        $home    = fn () => $this->withSession($this->sessionFor($this->user))->get(self::HOME);
+
+        $this->fillAll('Recruteuse');
+        $profile = (new CareerProfileModel())->current($id, 'active');
+        $review  = $reviews->of('profile', (int) $profile['id']);
+        $this->assertSame('pending', $review['status']);
+        $this->assertNull($reviews->approvedProfileId($id));
+        $home()->assertSee(lang('Career.review.pending'));
+
+        $this->withSession($this->sessionFor($this->user))->get('admin/validations/' . $review['id'])->assertRedirect();
+        $this->admin()->get('admin/validations')->assertSee('Recruteuse');
+        $page = $this->admin()->get('admin/validations/' . $review['id']);
+        $page->assertSee('Créé un tableau Excel de sourcing');
+        $page->assertSee(lang('Career.draft.step_cv'));
+
+        $this->decide($review, ['decision' => 'returned', 'steps' => 'Brouillon caché']);
+        $this->assertSame('pending', $reviews->of('profile', (int) $profile['id'])['status']);
+        $this->decide($review, ['decision' => 'returned', 'steps' => 'Brouillon caché', 'advice' => 'Précise les chiffres']);
+        $page = $home();
+        $page->assertSee('Précise les chiffres');
+        $page->assertDontSee('Brouillon caché');
+
+        $this->send(self::HOME, ['job' => 'Recruteuse', 'items' => ['s1' => 'Texte complété']]);
+        $this->assertSame('pending', $reviews->of('profile', (int) $profile['id'])['status']);
+        $this->decide($review, ['decision' => 'approved', 'steps' => '']);
+        $this->assertNull($reviews->approvedProfileId($id));
+        $this->decide($review, ['decision' => 'approved', 'steps' => "Étape une\n\nÉtape deux <b>x</b>"]);
+        $this->assertSame((int) $profile['id'], $reviews->approvedProfileId($id));
+        $home()->assertSee('<li>Étape deux x</li>');
+
+        // Nouvelle version : elle attend, l'ancienne validée reste utilisable.
+        $this->fillAll('Recruteuse');
+        $this->assertSame((int) $profile['id'], $reviews->approvedProfileId($id));
+        $home()->assertSee(lang('Career.review.pending'));
+
+        $this->send(self::HOME . '/supprimer');
+        $this->assertSame(0, $reviews->where('user_id', $id)->countAllResults());
+    }
+
+    public function testOldProfilesAreOnlySharedWhenSent(): void
+    {
+        $this->user = $this->createUser();
+        $this->fillAll('Recruteuse');
+        $reviews = new CareerReviewModel();
+        $reviews->where('user_id', $this->user['id'])->delete();
+        $this->withSession($this->sessionFor($this->user))->get(self::HOME)->assertSee(lang('Career.review.send_title'));
+        $this->assertSame(0, $reviews->where('user_id', $this->user['id'])->countAllResults());
+        $this->send(self::HOME . '/envoyer');
+        $this->assertSame(1, $reviews->where('user_id', $this->user['id'])->where('status', 'pending')->countAllResults());
+    }
+
+    public function testReviewTextsExistInTheThreeLanguages(): void
+    {
+        $keys = static fn (string $l): array => array_map('array_keys', array_intersect_key(require APPPATH . 'Language/' . $l . '/Career.php', array_flip(['review', 'draft', 'mail'])));
+        $this->assertCount(3, $keys('fr'));
+        $this->assertSame($keys('fr'), $keys('en'));
+        $this->assertSame($keys('fr'), $keys('ar'));
     }
 }

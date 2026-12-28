@@ -3,6 +3,8 @@ $asset = static fn (string $path): string => base_url($path) . '?v=' . (is_file(
 $path  = trim(uri_string(), '/');
 $adminName = (string) env('admin.name', 'Yesmine Gharbi');
 $initials  = mb_strtoupper(implode('', array_map(static fn ($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($adminName)), 0, 2))));
+$badges = ['admin/messages' => (int) $unread, 'admin/validations' => (int) $toReview];
+$news   = array_sum($badges);
 $groups = [
     ''         => [['admin', 'Tableau de bord', 'home']],
     'Contenu'  => [
@@ -13,6 +15,7 @@ $groups = [
         ['admin/testimonials', 'Témoignages', 'quote'],
     ],
     'Audience' => [
+        ['admin/validations', 'Validations', 'check'],
         ['admin/messages', 'Messages', 'chat'],
         ['admin/newsletter', 'Newsletter', 'mail'],
         ['admin/users', 'Utilisateurs', 'users'],
@@ -45,9 +48,17 @@ $groups = [
   <a class="a-bar-name" href="<?= base_url('admin') ?>">Yesmine Gharbi</a>
 
   <details class="a-drop">
-    <summary class="a-icon-btn" aria-label="Notifications<?= $unread ? ', ' . (int) $unread . ' non lues' : '' ?>"><?= admin_icon('bell') ?><?php if ($unread): ?><b><?= $unread > 99 ? '99+' : (int) $unread ?></b><?php endif; ?></summary>
+    <summary class="a-icon-btn" aria-label="Notifications<?= $news ? ', ' . $news . ' à voir' : '' ?>"><?= admin_icon('bell') ?><?php if ($news): ?><b><?= $news > 99 ? '99+' : $news ?></b><?php endif; ?></summary>
     <div class="a-drop-panel is-wide">
       <h2>Notifications</h2>
+      <?php if ($reviewNotes): ?>
+      <ul class="a-feed">
+        <?php foreach ($reviewNotes as $n): ?>
+        <li><a href="<?= base_url('admin/validations/' . $n['id']) ?>"><strong><?= esc($n['name']) ?></strong><time><?= admin_date($n['updated_at'], 'd/m') ?></time><span><?= $n['kind'] === 'cv' ? 'CV adapté à valider' : 'Profil Carrière à valider' ?></span></a></li>
+        <?php endforeach; ?>
+      </ul>
+      <a class="a-drop-all" href="<?= base_url('admin/validations') ?>">Voir toutes les validations</a>
+      <?php endif; ?>
       <?php if (empty($notifications)): ?>
       <p class="a-none">Aucun nouveau message.</p>
       <?php else: ?>
@@ -80,7 +91,7 @@ $groups = [
     <?php foreach ($links as [$url, $name, $icon]):
       $active = $path === $url || ($url !== 'admin' && str_starts_with($path, $url . '/'));
     ?>
-    <a href="<?= base_url($url) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= admin_icon($icon) ?><span><?= $name ?></span><?php if ($url === 'admin/messages' && ! empty($unread)): ?><b aria-label="<?= (int) $unread ?> non lus"><?= (int) $unread ?></b><?php endif; ?></a>
+    <a href="<?= base_url($url) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= admin_icon($icon) ?><span><?= $name ?></span><?php if (! empty($badges[$url])): ?><b aria-label="<?= $badges[$url] ?> à voir"><?= $badges[$url] ?></b><?php endif; ?></a>
     <?php endforeach; ?>
     <?php endforeach; ?>
   </nav>

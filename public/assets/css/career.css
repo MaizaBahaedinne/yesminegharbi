@@ -70,3 +70,10 @@ html[lang="ar"] .ck-question { line-height: 1.7; }
 .ck-record p { flex: 1 1 200px; margin: 0; font-size: 15px; }
 [data-interview][aria-busy="true"] form { opacity: .5; }
 @media (max-width: 600px) { .ck-record button { width: 100%; justify-content: center; } }
+
+/* Plan d'action validé */
+.ck-plan h3 { margin: 22px 0 8px; font-size: 17px; }
+.ck-plan :is(ul, ol) { display: grid; gap: 8px; margin: 0; padding-inline-start: 22px; }
+.ck-plan ul { list-style: disc; }
+.ck-plan li { overflow-wrap: anywhere; }
+.ck-advice { padding: 14px 18px; border-radius: 12px; background: var(--sauge-light); }

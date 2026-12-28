@@ -98,6 +98,12 @@ $repeat = static function (string $key, string $title, string $hint, string $add
         <ul><?php foreach ($adapt['changes'] as $change): ?><li dir="auto"><?= esc($change) ?></li><?php endforeach; ?></ul>
       </section>
       <?php endif; ?>
+      <?php if (! empty($review)): ?>
+      <section class="cv-block cv-offer">
+        <h2><?= esc(lang('Career.review.cv_' . $review['status'])) ?></h2>
+        <?php if ($review['status'] === 'pending'): ?><p><?= esc(lang('Career.review.cv_wait')) ?></p><?php elseif ($review['advice'] !== null && $review['advice'] !== ''): ?><p dir="auto"><?= nl2br(esc($review['advice'])) ?></p><?php endif; ?>
+      </section>
+      <?php endif; ?>
       <?php if ($import = session()->getFlashdata('cv_import')): ?>
       <section class="cv-block cv-offer" role="status">
         <h2>CV importé, à relire</h2>

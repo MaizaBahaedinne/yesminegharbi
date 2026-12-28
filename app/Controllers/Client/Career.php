@@ -9,6 +9,7 @@ use App\Libraries\CvAdapter;
 use App\Libraries\CvAtsScorer;
 use App\Libraries\SpeechToText;
 use App\Models\CareerProfileModel;
+use App\Models\CareerReviewModel;
 use App\Models\CvAtsTestModel;
 use App\Models\CvModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -19,10 +20,12 @@ class Career extends BaseController
     private const HOME = 'mon-compte/profil-carriere';
 
     private CareerProfileModel $profiles;
+    private CareerReviewModel $reviews;
 
     public function __construct()
     {
         $this->profiles = new CareerProfileModel();
+        $this->reviews  = new CareerReviewModel();
     }
 
     public function landing()
@@ -69,6 +72,7 @@ class Career extends BaseController
         return $this->render('client/career/profile', $data + [
             'page_title' => lang('Career.title') . ' — Yesmine Gharbi',
             'profile'    => $profile,
+            'review'     => $profile ? $this->reviews->of('profile', (int) $profile['id']) : null,
             'archived'   => $this->profiles->archived($this->userId()),
             'offer'      => session('career_offer'),
             'draft'      => null,
@@ -189,6 +193,9 @@ class Career extends BaseController
             return $this->toQuestion($this->firstSkipped($answers))->with('error', lang('Career.too_empty'));
         }
         $this->profiles->activate($draft, $data, $this->viewData['siteLocale']);
+        // La version remplacée n'a plus à être relue ; validée, elle sert jusqu'à la validation de la nouvelle.
+        $this->reviews->where('user_id', $this->userId())->where('kind', 'profile')->where('status !=', 'approved')->delete();
+        $this->reviews->submit($this->userId(), 'profile', (int) $draft['id']);
 
         return redirect()->to(base_url(self::HOME))->with('success', lang('Career.created'));
     }
@@ -216,9 +223,26 @@ class Career extends BaseController
             unset($item);
             $data['items'] = array_values($data['items']);
             $this->profiles->update($profile['id'], ['data' => json_encode($data, JSON_UNESCAPED_UNICODE)]);
+            if (($this->reviews->of('profile', (int) $profile['id'])['status'] ?? '') === 'returned') {
+                return $this->submit();
+            }
         }
 
         return redirect()->to(base_url(self::HOME))->with('success', lang('Career.saved'));
+    }
+
+    /** Envoie la version active à Yesmine : après un complément, ou pour un profil créé avant les validations. */
+    public function submit()
+    {
+        if (($r = $this->requireLogin()) !== null) {
+            return $r;
+        }
+        $profile = $this->profiles->current($this->userId(), 'active');
+        if ($profile !== null && ($this->reviews->of('profile', (int) $profile['id'])['status'] ?? '') !== 'approved') {
+            $this->reviews->submit($this->userId(), 'profile', (int) $profile['id']);
+        }
+
+        return redirect()->to(base_url(self::HOME))->with('success', lang('Career.review.sent'));
     }
 
     public function delete()
@@ -227,6 +251,7 @@ class Career extends BaseController
             return $r;
         }
         $this->profiles->where('user_id', $this->userId())->delete();
+        $this->reviews->where('user_id', $this->userId())->where('kind', 'profile')->delete();
 
         return redirect()->to(base_url(self::HOME))->with('success', lang('Career.deleted'));
     }
@@ -238,13 +263,15 @@ class Career extends BaseController
         }
         [$test, $cv] = $this->offer($testId);
         session()->remove('career_offer');
-        $profile = $this->profiles->current($this->userId(), 'active');
+        $approved = $this->reviews->approvedProfileId($this->userId());
+        $profile  = $approved ? $this->profiles->findOwned($approved, $this->userId()) : null;
 
         return $this->render('client/career/adapt', [
             'page_title'  => lang('Career.adapt.title') . ' — ' . $cv['titre'],
             'test'        => $test,
             'cv'          => $cv,
             'profile'     => $profile,
+            'waiting'     => $profile === null && $this->profiles->current($this->userId(), 'active') !== null,
             'suggestions' => (new CvAdapter())->suggest($cv['data'], $test['result'], (string) $test['offer_text'], $profile),
             'room'        => $this->hasRoom(),
         ]);
@@ -275,6 +302,8 @@ class Career extends BaseController
         } else {
             $cvs->saveVersion($cv, $cv['titre'], $cv['langue'], $data);
         }
+
+        $this->reviews->submit($this->userId(), 'cv', $id, ['job' => $job, 'changes' => $changes]);
 
         $score = static fn (array $d): int => (new CvAtsScorer())->score($d, $cv['langue'], (string) $test['offer_text'], $job)['score'];
 

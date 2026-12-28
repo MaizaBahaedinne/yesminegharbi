@@ -1,5 +1,7 @@
 <?php
 use App\Libraries\CareerInterview;
+use App\Libraries\CareerPlan;
+use App\Models\CareerReviewModel;
 $home     = 'mon-compte/profil-carriere';
 $data     = $profile['data'] ?? null;
 $readonly = ($profile['status'] ?? '') === 'archived';
@@ -35,7 +37,27 @@ $dir      = ($profile['langue'] ?? '') === 'ar' ? 'rtl' : 'ltr';
     <?php if ($data): ?>
     <?php if ($readonly): ?>
     <p class="ck-note"><?= esc(lang('Career.archived')) ?> <a href="<?= site_url($home) ?>"><?= esc(lang('Career.back')) ?></a></p>
+    <?php elseif (! $review): ?>
+    <form action="<?= site_url($home . '/envoyer') ?>" method="post" class="ck-card ck-use">
+      <?= csrf_field() ?>
+      <div><h2><?= esc(lang('Career.review.send_title')) ?></h2><p><?= esc(lang('Career.review.send_text')) ?></p></div>
+      <button type="submit" class="btn-primary"><?= esc(lang('Career.review.send')) ?></button>
+    </form>
+    <?php elseif ($review['status'] !== 'approved'): ?>
+    <div class="ck-card ck-use">
+      <div><h2><?= esc(lang('Career.review.' . $review['status'])) ?></h2>
+        <?php if ($review['status'] === 'returned'): ?><p dir="auto"><?= nl2br(esc($review['advice'])) ?></p><?php endif; ?>
+        <p><?= esc(lang('Career.review.' . $review['status'] . '_text')) ?></p></div>
+    </div>
     <?php else: ?>
+    <div class="ck-card ck-plan">
+      <h2><?= esc(lang('Career.review.approved')) ?></h2>
+      <?php if ((string) $review['advice'] !== ''): ?><p dir="auto" class="ck-advice"><?= nl2br(esc($review['advice'])) ?></p><?php endif; ?>
+      <?php foreach (CareerReviewModel::PLAN as $part): $lines = CareerPlan::lines($review['content'][$part] ?? ''); if (! $lines) { continue; } $tag = $part === 'steps' ? 'ol' : 'ul'; ?>
+      <h3><?= esc(lang('Career.review.' . $part)) ?></h3>
+      <<?= $tag ?> dir="<?= $dir ?>"><?php foreach ($lines as $line): ?><li><?= esc($line) ?></li><?php endforeach; ?></<?= $tag ?>>
+      <?php endforeach; ?>
+    </div>
     <div class="ck-card ck-use">
       <div><h2><?= esc(lang('Career.use_title')) ?></h2><p><?= esc(lang('Career.use_text')) ?></p></div>
       <a href="<?= site_url($offer ? 'mon-compte/cv/test/' . $offer . '/adapter' : 'mon-compte/cv') ?>" class="btn-primary"><?= esc(lang($offer ? 'Career.use_back' : 'Career.use_button')) ?></a>
@@ -60,7 +82,7 @@ $dir      = ($profile['langue'] ?? '') === 'ar' ? 'rtl' : 'ltr';
         <?php endforeach; ?>
       </fieldset>
       <?php if (! $readonly): ?>
-      <div class="ck-save"><button type="submit" class="btn-primary"><?= esc(lang('Career.save')) ?></button><span class="ck-hint"><?= esc(lang('Career.edit_hint')) ?></span></div>
+      <div class="ck-save"><button type="submit" class="btn-primary"><?= esc(lang(($review['status'] ?? '') === 'returned' ? 'Career.review.resend' : 'Career.save')) ?></button><span class="ck-hint"><?= esc(lang('Career.edit_hint')) ?></span></div>
       <?php endif; ?>
     </form>
     <?php endif; ?>

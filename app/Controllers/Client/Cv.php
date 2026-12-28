@@ -9,6 +9,7 @@ use App\Libraries\CvDocx;
 use App\Libraries\CvTextParser;
 use App\Libraries\CvTranslator;
 use App\Models\CareerProfileModel;
+use App\Models\CareerReviewModel;
 use App\Models\CvAtsTestModel;
 use App\Models\CvModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -136,6 +137,7 @@ class Cv extends BaseController
         return $this->render('client/cv/edit', [
             'page_title' => $cv['titre'] . ' — Mes CV',
             'cv'         => $cv,
+            'review'     => (new CareerReviewModel())->of('cv', $id),
             // Version vierge : langues déjà remplies d'où l'on peut partir.
             'sources'    => CvModel::isBlank($cv['data'])
                 ? array_keys(array_filter($cv['versions'], static fn ($version) => ! CvModel::isBlank($version)))
@@ -208,6 +210,7 @@ class Cv extends BaseController
 
         $this->tests->where('cv_id', $id)->where('user_id', $this->userId())->delete();
         $this->cvs->delete($id);
+        (new CareerReviewModel())->where('kind', 'cv')->where('item_id', $id)->delete();
 
         return redirect()->to(base_url('mon-compte/cv'))->with('success', 'CV supprimé.');
     }

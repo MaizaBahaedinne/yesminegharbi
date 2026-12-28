@@ -211,3 +211,16 @@ details>form .a-btn{justify-self:start}
   .a-drop-panel.is-wide{position:fixed;left:12px;right:12px;top:66px;width:auto}
 }
 @media (prefers-reduced-motion:reduce){.a-side{transition:none}}
+
+/* Validation des profils et des CV */
+.a-review{grid-template-columns:minmax(0,1fr) minmax(340px,440px)}
+.a-answers h2{margin-bottom:12px}
+.a-answers dl{margin:0}
+.a-answers dt{color:var(--gris);font-size:14px;max-width:75ch}
+.a-answers dd{margin:4px 0 0;max-width:75ch;overflow-wrap:anywhere}
+.a-answers dd+dt{margin-top:18px}
+.a-sheet{width:100%;height:1100px;border:0;border-radius:18px;background:#fff}
+.a-changes{margin:12px 0 0;padding-inline-start:20px;list-style:disc}
+.a-review-side textarea{field-sizing:content;min-height:110px}
+.a-changes li+li{margin-top:8px}
+@media(max-width:1000px){.a-review{grid-template-columns:minmax(0,1fr)}.a-sheet{height:75vh}}
