@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * This file is part of CodeIgniter 4 framework.
  *
@@ -13,8 +15,6 @@ namespace CodeIgniter\HTTP;
 
 /**
  * Representation of an outgoing, client-side request.
- *
- * @see \CodeIgniter\HTTP\OutgoingRequestTest
  */
 class OutgoingRequest extends Message implements OutgoingRequestInterface
 {
@@ -33,15 +33,16 @@ class OutgoingRequest extends Message implements OutgoingRequestInterface
     protected $uri;
 
     /**
-     * @param string      $method HTTP method
-     * @param string|null $body
+     * @param string                                         $method  HTTP method
+     * @param array<string, array<array-key, string>|string> $headers
+     * @param string|null                                    $body
      */
     public function __construct(
         string $method,
         ?URI $uri = null,
         array $headers = [],
         $body = null,
-        string $version = '1.1'
+        string $version = '1.1',
     ) {
         $this->method = $method;
         $this->uri    = $uri;
@@ -62,19 +63,15 @@ class OutgoingRequest extends Message implements OutgoingRequestInterface
     {
         $host = $uri->getHost();
 
-        return $host . ($uri->getPort() ? ':' . $uri->getPort() : '');
+        return $host . ($uri->getPort() > 0 ? ':' . $uri->getPort() : '');
     }
 
     /**
-     * Get the request method.
-     *
-     * @param bool $upper Whether to return in upper or lower case.
-     *
-     * @deprecated The $upper functionality will be removed and this will revert to its PSR-7 equivalent
+     * Retrieves the HTTP method of the request without changing its case.
      */
-    public function getMethod(bool $upper = false): string
+    public function getMethod(): string
     {
-        return ($upper) ? strtoupper($this->method) : strtolower($this->method);
+        return $this->method;
     }
 
     /**

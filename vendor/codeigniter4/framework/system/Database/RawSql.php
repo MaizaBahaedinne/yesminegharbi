@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * This file is part of CodeIgniter 4 framework.
  *
@@ -11,10 +13,9 @@
 
 namespace CodeIgniter\Database;
 
-/**
- * @see \CodeIgniter\Database\RawSqlTest
- */
-class RawSql
+use Stringable;
+
+class RawSql implements Stringable
 {
     /**
      * @var string Raw SQL string

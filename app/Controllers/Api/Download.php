@@ -3,6 +3,7 @@
 namespace App\Controllers\Api;
 
 use App\Controllers\BaseController;
+use App\Libraries\AttemptLimiter;
 use App\Models\NewsletterModel;
 use App\Models\RessourceModel;
 use App\Models\UserModel;
@@ -48,6 +49,10 @@ class Download extends BaseController
 
         $userModel = new UserModel();
         $user = $userModel->findByEmail($email);
+        if (empty($user['is_active']) && ! AttemptLimiter::allow('activation-email', $email)) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Trop de codes demandés. Réessayez dans quelques minutes.']);
+        }
+
         $activationCode = (string) random_int(100000, 999999);
         $activationExpiresAt = Time::now()->addMinutes(15)->toDateTimeString();
 

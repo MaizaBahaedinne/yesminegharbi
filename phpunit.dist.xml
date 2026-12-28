@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+    bootstrap="vendor/codeigniter4/framework/system/Test/bootstrap.php"
+    colors="true"
+    cacheDirectory="writable/cache/phpunit"
+>
+    <testsuites>
+        <testsuite name="App">
+            <directory>./tests</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <server name="app.baseURL" value="http://example.com/"/>
+        <const name="HOMEPATH" value="./"/>
+        <const name="CONFIGPATH" value="./app/Config/"/>
+        <const name="PUBLICPATH" value="./public/"/>
+        <!-- Dedicated database: create it empty, migrations run automatically. -->
+        <env name="database.default.database" value="ygbd_test" force="true"/>
+        <!-- No real email is sent during tests. -->
+        <env name="email.SMTPHost" value="127.0.0.1" force="true"/>
+        <env name="email.SMTPPort" value="1" force="true"/>
+    </php>
+</phpunit>

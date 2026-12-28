@@ -2,6 +2,7 @@
 
 namespace App\Controllers\Admin;
 
+use App\Libraries\AttemptLimiter;
 use CodeIgniter\Controller;
 
 class Auth extends Controller
@@ -18,13 +19,21 @@ class Auth extends Controller
 
     public function login()
     {
-        $email    = $this->request->getPost('email');
-        $password = $this->request->getPost('password');
+        $email    = trim((string) $this->request->getPost('email'));
+        $password = (string) $this->request->getPost('password');
 
-        $adminEmail    = env('admin.email', '');
-        $adminPassword = env('admin.password', '');
+        $adminEmail    = (string) env('admin.email', '');
+        $adminPassword = (string) env('admin.password', '');
 
-        if ($email === $adminEmail && $password === $adminPassword) {
+        $attemptKey = $email . '|' . $this->request->getIPAddress();
+        if (! AttemptLimiter::allow('admin-login', $attemptKey)) {
+            return redirect()->to(base_url('admin/login'))->with('error', 'Trop de tentatives. Réessayez dans quelques minutes.');
+        }
+
+        if ($adminEmail !== '' && $adminPassword !== ''
+            && hash_equals($adminEmail, $email) && hash_equals($adminPassword, $password)) {
+            AttemptLimiter::clear('admin-login', $attemptKey);
+            session()->regenerate(true);
             session()->set([
                 'admin_logged_in' => true,
                 'admin_email'     => $email,

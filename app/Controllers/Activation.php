@@ -26,6 +26,7 @@ class Activation extends BaseController
                 session()->remove('pending_resource_slug');
             }
 
+            session()->regenerate(true);
             session()->set('user_id', $userId);
             session()->set('user', [
                 'id' => $userId,

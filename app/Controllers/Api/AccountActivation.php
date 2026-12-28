@@ -3,6 +3,7 @@
 namespace App\Controllers\Api;
 
 use App\Controllers\BaseController;
+use App\Libraries\AttemptLimiter;
 use App\Models\UserModel;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\I18n\Time;
@@ -31,6 +32,10 @@ class AccountActivation extends BaseController
 
         if (! empty($user['is_active'])) {
             return $this->response->setJSON(['success' => false, 'message' => 'Ce compte est déjà activé.']);
+        }
+
+        if (! AttemptLimiter::allow('activation-email', (string) ($user['email'] ?? ''))) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Trop de codes demandés. Réessayez dans quelques minutes.']);
         }
 
         $code = (string) random_int(100000, 999999);

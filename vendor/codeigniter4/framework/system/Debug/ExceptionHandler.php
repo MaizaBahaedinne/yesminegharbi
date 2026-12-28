@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * This file is part of CodeIgniter 4 framework.
  *
@@ -11,8 +13,11 @@
 
 namespace CodeIgniter\Debug;
 
+use Closure;
 use CodeIgniter\API\ResponseTrait;
+use CodeIgniter\Boot;
 use CodeIgniter\Exceptions\PageNotFoundException;
+use CodeIgniter\HTTP\CLIRequest;
 use CodeIgniter\HTTP\Exceptions\HTTPException;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\RequestInterface;
@@ -20,9 +25,6 @@ use CodeIgniter\HTTP\ResponseInterface;
 use Config\Paths;
 use Throwable;
 
-/**
- * @see \CodeIgniter\Debug\ExceptionHandlerTest
- */
 final class ExceptionHandler extends BaseExceptionHandler implements ExceptionHandlerInterface
 {
     use ResponseTrait;
@@ -39,13 +41,15 @@ final class ExceptionHandler extends BaseExceptionHandler implements ExceptionHa
 
     /**
      * Determines the correct way to display the error.
+     *
+     * @param CLIRequest|IncomingRequest $request
      */
     public function handle(
         Throwable $exception,
         RequestInterface $request,
         ResponseInterface $response,
         int $statusCode,
-        int $exitCode
+        int $exitCode,
     ): void {
         // ResponseTrait needs these properties.
         $this->request  = $request;
@@ -54,7 +58,7 @@ final class ExceptionHandler extends BaseExceptionHandler implements ExceptionHa
         if ($request instanceof IncomingRequest) {
             try {
                 $response->setStatusCode($statusCode);
-            } catch (HTTPException $e) {
+            } catch (HTTPException) {
                 // Workaround for invalid HTTP status code.
                 $statusCode = 500;
                 $response->setStatusCode($statusCode);
@@ -66,21 +70,29 @@ final class ExceptionHandler extends BaseExceptionHandler implements ExceptionHa
                         'HTTP/%s %s %s',
                         $request->getProtocolVersion(),
                         $response->getStatusCode(),
-                        $response->getReasonPhrase()
+                        $response->getReasonPhrase(),
                     ),
                     true,
-                    $statusCode
+                    $statusCode,
                 );
             }
 
-            if (strpos($request->getHeaderLine('accept'), 'text/html') === false) {
-                $data = (ENVIRONMENT === 'development' || ENVIRONMENT === 'testing')
+            // Handles non-HTML requests.
+            if (! str_contains($request->getHeaderLine('accept'), 'text/html')) {
+                // If display_errors is enabled, shows the error details.
+                $data = $this->isDisplayErrorsEnabled()
                     ? $this->collectVars($exception, $statusCode)
                     : '';
 
+                // Sanitize data to remove non-JSON-serializable values (resources, closures)
+                // before formatting for API responses (JSON, XML, etc.)
+                if ($data !== '') {
+                    $data = $this->sanitizeData($data);
+                }
+
                 $this->respond($data, $statusCode)->send();
 
-                if (ENVIRONMENT !== 'testing') {
+                if ($this->shouldExit()) {
                     // @codeCoverageIgnoreStart
                     exit($exitCode);
                     // @codeCoverageIgnoreEnd
@@ -111,11 +123,22 @@ final class ExceptionHandler extends BaseExceptionHandler implements ExceptionHa
         // Displays the HTML or CLI error code.
         $this->render($exception, $statusCode, $viewFile);
 
-        if (ENVIRONMENT !== 'testing') {
+        if ($this->shouldExit()) {
             // @codeCoverageIgnoreStart
             exit($exitCode);
             // @codeCoverageIgnoreEnd
         }
+    }
+
+    /**
+     * Whether to end the script after the error is displayed.
+     *
+     * In worker mode, the worker loop must keep running, so the
+     * handler returns and the worker cleans up after the request.
+     */
+    private function shouldExit(): bool
+    {
+        return ENVIRONMENT !== 'testing' && ! Boot::isWorkerMode();
     }
 
     /**
@@ -127,18 +150,13 @@ final class ExceptionHandler extends BaseExceptionHandler implements ExceptionHa
     protected function determineView(
         Throwable $exception,
         string $templatePath,
-        int $statusCode = 500
+        int $statusCode = 500,
     ): string {
         // Production environments should have a custom exception file.
         $view = 'production.php';
 
-        if (
-            in_array(
-                strtolower(ini_get('display_errors')),
-                ['1', 'true', 'on', 'yes'],
-                true
-            )
-        ) {
+        if ($this->isDisplayErrorsEnabled()) {
+            // If display_errors is enabled, shows the error details.
             $view = 'error_exception.php';
         }
 
@@ -155,5 +173,63 @@ final class ExceptionHandler extends BaseExceptionHandler implements ExceptionHa
         }
 
         return $view;
+    }
+
+    private function isDisplayErrorsEnabled(): bool
+    {
+        return in_array(
+            strtolower(ini_get('display_errors')),
+            ['1', 'true', 'on', 'yes'],
+            true,
+        );
+    }
+
+    /**
+     * Sanitizes data to remove non-JSON-serializable values like resources and closures.
+     * This is necessary for API responses that need to be JSON/XML encoded.
+     *
+     * @param array<int, bool> $seen Used internally to prevent infinite recursion
+     */
+    private function sanitizeData(mixed $data, array &$seen = []): mixed
+    {
+        $type = gettype($data);
+
+        switch ($type) {
+            case 'resource':
+            case 'resource (closed)':
+                return '[Resource #' . (int) $data . ']';
+
+            case 'array':
+                $result = [];
+
+                foreach ($data as $key => $value) {
+                    $result[$key] = $this->sanitizeData($value, $seen);
+                }
+
+                return $result;
+
+            case 'object':
+                $oid = spl_object_id($data);
+                if (isset($seen[$oid])) {
+                    return '[' . $data::class . ' Object *RECURSION*]';
+                }
+                $seen[$oid] = true;
+
+                if ($data instanceof Closure) {
+                    return '[Closure]';
+                }
+
+                $result = [];
+
+                foreach ((array) $data as $key => $value) {
+                    $cleanKey          = preg_replace('/^\x00.*\x00/', '', (string) $key);
+                    $result[$cleanKey] = $this->sanitizeData($value, $seen);
+                }
+
+                return $result;
+
+            default:
+                return $data;
+        }
     }
 }

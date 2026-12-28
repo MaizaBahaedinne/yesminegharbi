@@ -44,7 +44,7 @@ class RessourceModel extends Model
         return $limit > 0 ? $builder->findAll($limit) : $builder->findAll();
     }
 
-    public function getPremium(int $limit = null, ?string $type = null, ?string $profil = null): array
+    public function getPremium(?int $limit = null, ?string $type = null, ?string $profil = null): array
     {
         $builder = $this->where('is_premium', 1)->orderBy('sort_order', 'ASC');
 

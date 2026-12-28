@@ -55,17 +55,38 @@ class Contact extends BaseController
             'message' => $this->request->getPost('message'),
         ];
 
+        // Store first, so the message is never lost if the email fails.
+        $now = date('Y-m-d H:i:s');
+        try {
+            $stored = (bool) \Config\Database::connect()->table('contact_messages')
+                ->insert($data + ['is_read' => 0, 'created_at' => $now, 'updated_at' => $now]);
+        } catch (\Throwable $e) {
+            log_message('error', 'Contact message not stored: ' . $e->getMessage());
+            $stored = false;
+        }
+
+        if (! $stored) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Votre message n\'a pas pu être enregistré. Réessayez dans quelques minutes.',
+            ]);
+        }
+
         // Send email notification to admin
         try {
             $email = \Config\Services::email();
             $settings = (new \App\Models\SettingsModel())->getAll();
             $email->setTo(($settings['email'] ?? '') ?: 'yesminegharbipro@gmail.com');
-            $email->setFrom($data['email'], $data['nom']);
+            // Send from the site address (SPF/DMARC); replies go to the visitor.
+            $email->setFrom((string) env('email.fromEmail', 'hello@yesminegharbi.com'), (string) env('email.fromName', 'Yesmine Gharbi'));
+            $email->setReplyTo($data['email'], $data['nom']);
             $email->setSubject('[Contact] ' . $data['sujet']);
             $email->setMessage(
                 "Nom : {$data['nom']}\nEmail : {$data['email']}\n\n{$data['message']}"
             );
-            $email->send();
+            if (! $email->send()) {
+                log_message('error', 'Contact email failed: SMTP send returned false.');
+            }
         } catch (\Throwable $e) {
             log_message('error', 'Contact email failed: ' . $e->getMessage());
         }

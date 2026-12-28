@@ -290,6 +290,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /* CSRF header for requests that do not send a full form */
+  function csrfHeaders() {
+    const meta = document.getElementById('csrfMeta');
+    return meta ? { [meta.name]: meta.content } : {};
+  }
+
   document.querySelectorAll('.resource-claim-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
       const originalText = btn.textContent;
@@ -301,7 +307,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fd.append('resource_id', btn.dataset.id);
         fd.append('slug', btn.dataset.slug || '');
 
-        const res = await fetch(BASE_URL + 'api/ressource-access', { method: 'POST', body: fd });
+        const res = await fetch(BASE_URL + 'api/ressource-access', { method: 'POST', body: fd, headers: csrfHeaders() });
         const json = await res.json();
 
         if (json.success && json.downloadUrl) {
@@ -317,7 +323,7 @@ document.addEventListener('DOMContentLoaded', () => {
           });
 
           if (result.isConfirmed) {
-            const resendRes = await fetch(BASE_URL + 'api/account/resend-activation', { method: 'POST' });
+            const resendRes = await fetch(BASE_URL + 'api/account/resend-activation', { method: 'POST', headers: csrfHeaders() });
             const resendJson = await resendRes.json();
             Swal.fire({
               title: resendJson.success ? 'Code envoyé' : 'Erreur',

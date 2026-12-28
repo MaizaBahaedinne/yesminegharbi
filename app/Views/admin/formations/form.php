@@ -100,9 +100,9 @@
                     </div>
                     <div class="preview-body">
                         <div class="preview-meta" id="previewMeta">
-                            <span class="badge badge-blue" id="previewStatus"><?= $f['statut'] ? ucfirst($f['statut']) : 'Statut' ?></span>
-                            <span class="badge badge-green" id="previewLevel"><?= $f['niveau'] ? ucfirst($f['niveau']) : 'Niveau' ?></span>
-                            <span class="badge badge-grey" id="previewTheme"><?= $f['theme'] ? ucfirst($f['theme']) : 'Thème' ?></span>
+                            <span class="badge badge-blue" id="previewStatus"><?= !empty($f['statut']) ? ucfirst($f['statut']) : 'Statut' ?></span>
+                            <span class="badge badge-green" id="previewLevel"><?= !empty($f['niveau']) ? ucfirst($f['niveau']) : 'Niveau' ?></span>
+                            <span class="badge badge-grey" id="previewTheme"><?= !empty($f['theme']) ? ucfirst($f['theme']) : 'Thème' ?></span>
                         </div>
                         <h2 class="preview-title" id="previewTitle"><?= esc($f['titre'] ?? 'Titre de la formation') ?></h2>
                         <p class="preview-text preview-short" id="previewShort"><?= esc($f['description_courte'] ?? 'Résumé court de la formation qui sera affiché en aperçu.') ?></p>

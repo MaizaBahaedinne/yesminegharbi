@@ -59,6 +59,7 @@ class Ressources extends BaseController
             'page_description' => $ressource['description_courte'],
             'ressource'        => $ressource,
             'hasAccess'        => $hasAccess,
+            'purchasesEnabled' => $this->purchasesEnabled(),
         ];
 
         return $this->render('pages/ressource-detail', $data);
@@ -185,6 +186,11 @@ class Ressources extends BaseController
 
     public function checkout(string $slug)
     {
+        if (! $this->purchasesEnabled()) {
+            return redirect()->to(base_url('ressources/' . $slug))
+                ->with('error', 'L\'achat en ligne n\'est pas encore disponible. Contactez-moi pour obtenir cette ressource.');
+        }
+
         if (! session()->has('user_id')) {
             return redirect()->to(base_url('connexion'))
                 ->with('error', 'Connectez-vous pour acheter cette ressource premium.');
@@ -232,6 +238,11 @@ class Ressources extends BaseController
 
     public function checkoutSubmit(string $slug)
     {
+        if (! $this->purchasesEnabled()) {
+            return redirect()->to(base_url('ressources/' . $slug))
+                ->with('error', 'L\'achat en ligne n\'est pas encore disponible. Contactez-moi pour obtenir cette ressource.');
+        }
+
         if (! session()->has('user_id')) {
             return redirect()->to(base_url('connexion'))
                 ->with('error', 'Connectez-vous pour finaliser votre achat.');
@@ -272,6 +283,9 @@ class Ressources extends BaseController
                 ->with('success', 'Code promo appliqué.');
         }
 
+        // Never use withInput() here: it would write the card number and CVV to the session.
+        $backToCheckout = static fn () => redirect()->to(base_url('ressources/acheter/' . $slug . ($promoCode !== '' ? '?promo=' . rawurlencode($promoCode) : '')));
+
         $acceptTerms = (string) $this->request->getPost('accept_terms');
         $cardHolder = trim((string) $this->request->getPost('card_holder'));
         $cardNumber = preg_replace('/\D+/', '', (string) $this->request->getPost('card_number'));
@@ -279,27 +293,27 @@ class Ressources extends BaseController
         $cardCvv = preg_replace('/\D+/', '', (string) $this->request->getPost('card_cvv'));
 
         if ($acceptTerms !== '1') {
-            return redirect()->back()->with('error', 'Veuillez accepter les conditions avant de valider la commande.')->withInput();
+            return $backToCheckout()->with('error', 'Veuillez accepter les conditions avant de valider la commande.');
         }
         if ($cardHolder === '' || strlen($cardHolder) < 3) {
-            return redirect()->back()->with('error', 'Nom du titulaire invalide.')->withInput();
+            return $backToCheckout()->with('error', 'Nom du titulaire invalide.');
         }
         if (! preg_match('/^\d{16}$/', $cardNumber)) {
-            return redirect()->back()->with('error', 'Numéro de carte invalide (16 chiffres requis).')->withInput();
+            return $backToCheckout()->with('error', 'Numéro de carte invalide (16 chiffres requis).');
         }
         if (! preg_match('/^(0[1-9]|1[0-2])\/\d{2}$/', $cardExpiry)) {
-            return redirect()->back()->with('error', 'Date d\'expiration invalide (MM/AA).')->withInput();
+            return $backToCheckout()->with('error', 'Date d\'expiration invalide (MM/AA).');
         }
         if (! preg_match('/^\d{3,4}$/', $cardCvv)) {
-            return redirect()->back()->with('error', 'CVV invalide.')->withInput();
+            return $backToCheckout()->with('error', 'CVV invalide.');
         }
         if (! empty($promo['error'])) {
-            return redirect()->back()->with('error', $promo['error'])->withInput();
+            return $backToCheckout()->with('error', $promo['error']);
         }
 
         $db = \Config\Database::connect();
         if (! $db->tableExists('resource_orders')) {
-            return redirect()->back()->with('error', 'Module de commande indisponible. Contactez l\'administrateur.')->withInput();
+            return redirect()->back()->with('error', 'Module de commande indisponible. Contactez l\'administrateur.');
         }
 
         $pricing = $this->computePricing((float) ($ressource['prix'] ?? 0), (float) ($promo['rate'] ?? 0));
@@ -325,6 +339,12 @@ class Ressources extends BaseController
 
         return redirect()->to(base_url('mon-compte/commandes'))
             ->with('success', 'Commande validée (' . $orderNumber . '). Paiement simulé accepté, accès activé.');
+    }
+
+    /** Payment is only simulated: keep purchases closed in production until a real provider is connected. */
+    private function purchasesEnabled(): bool
+    {
+        return ENVIRONMENT !== 'production';
     }
 
     private function renderUnifiedResourcesPage(): string

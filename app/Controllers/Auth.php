@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\AttemptLimiter;
 use App\Models\UserModel;
 use CodeIgniter\I18n\Time;
 
@@ -18,11 +19,16 @@ class Auth extends BaseController
 
     public function login()
     {
-        $email = strtolower(trim($this->request->getPost('email')));
+        $email = strtolower(trim((string) $this->request->getPost('email')));
         $password = (string) $this->request->getPost('password');
 
         if ($email === '' || $password === '') {
             return redirect()->back()->with('error', 'Veuillez renseigner votre email et votre mot de passe.')->withInput();
+        }
+
+        $attemptKey = $email . '|' . $this->request->getIPAddress();
+        if (! AttemptLimiter::allow('login', $attemptKey)) {
+            return redirect()->to(base_url('connexion'))->with('error', 'Trop de tentatives. Réessayez dans quelques minutes.');
         }
 
         $userModel = new UserModel();
@@ -39,6 +45,8 @@ class Auth extends BaseController
 
         $storedHash = (string) ($user['password_hash'] ?? '');
         if ($storedHash !== '' && password_verify($password, $storedHash)) {
+            AttemptLimiter::clear('login', $attemptKey);
+            session()->regenerate(true);
             session()->set([
                 'user_id' => (int) $user['id'],
                 'user' => [
@@ -187,6 +195,7 @@ class Auth extends BaseController
             $user = $userModel->find((int) $user['id']);
         }
 
+        session()->regenerate(true);
         session()->set([
             'user_id' => (int) ($user['id'] ?? 0),
             'user' => [
@@ -232,6 +241,11 @@ class Auth extends BaseController
             return redirect()->back()->with('error', 'Email ou code invalide.')->withInput();
         }
 
+        // Per account, whatever the IP: a 6-digit code must not be brute-forced.
+        if (! AttemptLimiter::allow('activation-code', $email)) {
+            return redirect()->to(base_url('verification-compte'))->with('error', 'Trop de tentatives. Réessayez dans quelques minutes.');
+        }
+
         $userModel = new UserModel();
         $user = $userModel->findByEmail($email);
 
@@ -250,6 +264,7 @@ class Auth extends BaseController
             return redirect()->back()->with('error', 'Code invalide ou expiré.')->withInput();
         }
 
+        AttemptLimiter::clear('activation-code', $email);
         session()->set('activation_verified_user_id', (int) $user['id']);
         session()->set('pending_activation_email', $email);
 
@@ -304,6 +319,7 @@ class Auth extends BaseController
 
         $freshUser = $userModel->find($userId);
         session()->remove(['activation_verified_user_id', 'pending_activation_email']);
+        session()->regenerate(true);
         session()->set('user_id', $userId);
         session()->set('user', [
             'id' => $userId,
@@ -333,7 +349,8 @@ class Auth extends BaseController
         $userModel = new UserModel();
         $user = $userModel->findByEmail($email);
 
-        if ($user) {
+        // Same answer when limited, so the form does not reveal which accounts exist.
+        if ($user && AttemptLimiter::allow('reset-email', $email, 3)) {
             $token = bin2hex(random_bytes(32));
             $tokenHash = hash('sha256', $token);
             $expiresAt = Time::now()->addHours(1)->toDateTimeString();
@@ -470,6 +487,10 @@ class Auth extends BaseController
 
         if ($user && ! empty($user['is_active'])) {
             return redirect()->to(base_url('connexion'))->with('error', 'Un compte existe déjà avec cet email. Connectez-vous.');
+        }
+
+        if (! AttemptLimiter::allow('activation-email', $email)) {
+            return redirect()->to(base_url('inscription'))->with('error', 'Trop de codes demandés. Réessayez dans quelques minutes.');
         }
 
         $activationCode = (string) random_int(100000, 999999);

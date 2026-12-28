@@ -193,6 +193,11 @@ $canAccess = !empty($isLoggedIn) && !empty($hasAccess);
                 Voir mes commandes
               </a>
             <?php endif; ?>
+          <?php elseif (empty($purchasesEnabled)): ?>
+            <a href="<?= site_url('contact') ?>"
+               class="btn-primary" style="display:block;text-align:center;margin-top:1.5rem;padding:1rem 1.5rem;font-size:1rem">
+              Achat en ligne bientôt disponible — me contacter
+            </a>
           <?php else: ?>
             <a href="<?= site_url('ressources/acheter/' . ($ressource['slug'] ?? '')) ?>"
                class="btn-primary" style="display:block;text-align:center;margin-top:1.5rem;padding:1rem 1.5rem;font-size:1rem">

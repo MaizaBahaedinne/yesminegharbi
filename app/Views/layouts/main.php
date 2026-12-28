@@ -10,6 +10,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="<?= esc($page_description ?? '') ?>">
+  <?= csrf_meta('csrfMeta') ?>
+
   <meta name="robots" content="index, follow">
   <meta property="og:title"       content="<?= esc($page_title ?? 'Yesmine Gharbi') ?>">
   <meta property="og:description" content="<?= esc($page_description ?? '') ?>">
