@@ -23,7 +23,7 @@
             <div>
               <strong style="font-size:17px"><?= esc($c['titre']) ?></strong>
               <div style="color:var(--gris);font-size:13px;margin-top:4px">
-                <?= esc(CvModel::LANGUES[$c['langue']] ?? $c['langue']) ?> · modifié le <?= esc(date('d/m/Y', strtotime((string) $c['updated_at']))) ?>
+                <?= esc(implode(', ', array_intersect_key(CvModel::LANGUES, [$c['langue'] => 1] + $c['versions']))) ?> · modifié le <?= esc(date('d/m/Y', strtotime((string) $c['updated_at']))) ?>
               </div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:.5rem">
@@ -51,7 +51,7 @@
             <input type="text" id="cv_titre" name="titre" class="form-input" maxlength="120" placeholder="Ex. CV Chargée de recrutement">
           </div>
           <div class="form-group">
-            <label for="cv_langue">Langue du CV</label>
+            <label for="cv_langue">Première langue</label>
             <select id="cv_langue" name="langue" class="form-input">
               <?php foreach (CvModel::LANGUES as $k => $label): ?>
                 <option value="<?= esc($k) ?>"><?= esc($label) ?></option>

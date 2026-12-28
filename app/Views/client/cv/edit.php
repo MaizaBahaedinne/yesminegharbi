@@ -1,178 +1,139 @@
 <?php
 use App\Models\CvModel;
 
-$d = $cv['data'];
-$p = $d['personal'];
-$dir = $cv['langue'] === 'ar' ? 'rtl' : 'ltr';
-$f = static fn (string $name, $value, string $label, string $type = 'text', string $ph = '', string $extra = ''): string =>
-    '<div class="form-group"><label>' . esc($label) . '</label><input type="' . $type . '" name="' . $name . '" value="' . esc((string) $value) . '" class="form-input" placeholder="' . esc($ph) . '" ' . $extra . '></div>';
+$d    = $cv['data'];
+$p    = $d['personal'];
+$lang = $cv['langue'];
+$rtl  = $lang === 'ar' ? ' dir="rtl"' : '';
+$url  = site_url('mon-compte/cv/' . $cv['id']);
+$v    = static fn (string $file): string => base_url($file) . '?v=' . (is_file(FCPATH . $file) ? filemtime(FCPATH . $file) : 0);
 
-$expRow = static function ($i, array $e) use ($f): string {
-    return '<div class="cv-row" style="border:1px solid var(--beige-dark);border-radius:12px;padding:1rem;margin-bottom:1rem;position:relative">'
-        . '<button type="button" class="cv-remove" aria-label="Retirer" style="position:absolute;top:10px;inset-inline-end:10px;background:none;border:0;color:var(--rouge);cursor:pointer"><i class="fa-solid fa-xmark"></i></button>'
-        . '<div class="cv-grid">'
-        . $f("experiences[$i][title]", $e['title'] ?? '', 'Intitulé du poste *', 'text', 'Ex. Chargée de recrutement')
-        . $f("experiences[$i][company]", $e['company'] ?? '', 'Entreprise *', 'text', 'Ex. Vermeg')
-        . $f("experiences[$i][city]", $e['city'] ?? '', 'Ville', 'text', 'Ex. Tunis')
-        . '<div class="cv-grid" style="grid-template-columns:1fr 1fr;gap:.75rem">'
-        . $f("experiences[$i][start]", $e['start'] ?? '', 'Début *', 'month')
-        . $f("experiences[$i][end]", $e['end'] ?? '', 'Fin', 'month')
-        . '</div></div>'
-        . '<label style="display:inline-flex;gap:.4rem;align-items:center;font-size:13px;margin:.25rem 0 .75rem;cursor:pointer"><input type="checkbox" name="experiences[' . $i . '][current]" value="1" ' . (! empty($e['current']) ? 'checked' : '') . '> Poste actuel</label>'
-        . '<div class="form-group"><label>Réalisations (une par ligne, commencez par un verbe d’action, chiffrez)</label>'
-        . '<textarea name="experiences[' . $i . '][bullets]" class="form-input" rows="4" placeholder="Recruté 25 profils IT en 6 mois&#10;Réduit le délai de recrutement de 30 %">' . esc(implode("\n", $e['bullets'] ?? [])) . '</textarea></div>'
-        . '</div>';
+$input = static fn (string $name, $value, string $label, string $type = 'text', string $ph = '', string $extra = ''): string =>
+    '<label class="cv-field"><span>' . esc($label) . '</span><input type="' . $type . '" name="' . $name . '" value="' . esc((string) $value) . '" class="form-input" placeholder="' . esc($ph) . '"' . ($type === 'text' && ! str_contains($extra, 'dir=') ? $rtl : '') . ' ' . $extra . '></label>';
+$area = static fn (string $name, string $value, string $label, int $rows, string $ph = '', string $extra = ''): string =>
+    '<label class="cv-field cv-full"><span>' . esc($label) . '</span><textarea name="' . $name . '" class="form-input" rows="' . $rows . '" placeholder="' . esc($ph) . '"' . $rtl . ' ' . $extra . '>' . esc($value) . '</textarea></label>';
+$remove = static fn (string $what): string => '<button type="button" class="cv-remove">Retirer ' . $what . '</button>';
+
+$rows = [
+    'experiences' => static fn ($i, array $e): string => '<div class="cv-row">'
+        . $input("experiences[$i][title]", $e['title'] ?? '', 'Poste', 'text', 'Chargée de recrutement')
+        . $input("experiences[$i][company]", $e['company'] ?? '', 'Entreprise', 'text', 'Vermeg')
+        . $input("experiences[$i][start]", $e['start'] ?? '', 'Début', 'month')
+        . $input("experiences[$i][end]", $e['end'] ?? '', 'Fin', 'month', '', ! empty($e['current']) ? 'disabled' : '')
+        . $input("experiences[$i][city]", $e['city'] ?? '', 'Ville', 'text', 'Tunis')
+        . '<label class="cv-check"><input type="checkbox" name="experiences[' . $i . '][current]" value="1"' . (! empty($e['current']) ? ' checked' : '') . '> Poste actuel</label>'
+        . $area("experiences[$i][bullets]", implode("\n", $e['bullets'] ?? []), 'Réalisations, une par ligne', 4, "Recruté 25 profils IT en 6 mois\nRéduit le délai de recrutement de 30 %")
+        . $remove('cette expérience') . '</div>',
+    'education' => static fn ($i, array $e): string => '<div class="cv-row">'
+        . $input("education[$i][degree]", $e['degree'] ?? '', 'Diplôme', 'text', 'Master en GRH')
+        . $input("education[$i][school]", $e['school'] ?? '', 'Établissement', 'text', 'ISG Tunis')
+        . $input("education[$i][start]", $e['start'] ?? '', 'Début', 'month')
+        . $input("education[$i][end]", $e['end'] ?? '', 'Fin', 'month')
+        . $input("education[$i][city]", $e['city'] ?? '', 'Ville')
+        . $input("education[$i][details]", $e['details'] ?? '', 'Mention, projet ou spécialité')
+        . $remove('cette formation') . '</div>',
+    'languages' => static fn ($i, array $l): string => '<div class="cv-row">'
+        . $input("languages[$i][name]", $l['name'] ?? '', 'Langue', 'text', 'Anglais')
+        . $input("languages[$i][level]", $l['level'] ?? '', 'Niveau', 'text', 'Courant (C1)')
+        . $remove('cette langue') . '</div>',
+    'certifications' => static fn ($i, array $c): string => '<div class="cv-row">'
+        . $input("certifications[$i][name]", $c['name'] ?? '', 'Certification', 'text', 'SHRM-CP')
+        . $input("certifications[$i][org]", $c['org'] ?? '', 'Organisme')
+        . $input("certifications[$i][year]", $c['year'] ?? '', 'Année', 'text', '2026', 'maxlength="4" inputmode="numeric"')
+        . $remove('cette certification') . '</div>',
+];
+
+// Section répétable ; si elle est vide, une première ligne est proposée.
+$repeat = static function (string $key, string $title, string $hint, string $add) use ($rows, $d): string {
+    $html = '';
+    foreach ($d[$key] ?: [[]] as $i => $row) {
+        $html .= $rows[$key]($i, $row);
+    }
+
+    return '<section class="cv-block"><h2>' . $title . '</h2>' . ($hint !== '' ? '<p>' . $hint . '</p>' : '')
+        . '<div class="cv-list">' . $html . '</div><button type="button" class="cv-add" data-add="tpl-' . $key . '">' . $add . '</button>'
+        . '<template id="tpl-' . $key . '">' . $rows[$key]('__i__', []) . '</template></section>';
 };
-
-$eduRow = static function ($i, array $e) use ($f): string {
-    return '<div class="cv-row" style="border:1px solid var(--beige-dark);border-radius:12px;padding:1rem;margin-bottom:1rem;position:relative">'
-        . '<button type="button" class="cv-remove" aria-label="Retirer" style="position:absolute;top:10px;inset-inline-end:10px;background:none;border:0;color:var(--rouge);cursor:pointer"><i class="fa-solid fa-xmark"></i></button>'
-        . '<div class="cv-grid">'
-        . $f("education[$i][degree]", $e['degree'] ?? '', 'Diplôme *', 'text', 'Ex. Master en GRH')
-        . $f("education[$i][school]", $e['school'] ?? '', 'Établissement *', 'text', 'Ex. ISG Tunis')
-        . $f("education[$i][city]", $e['city'] ?? '', 'Ville')
-        . '<div class="cv-grid" style="grid-template-columns:1fr 1fr;gap:.75rem">'
-        . $f("education[$i][start]", $e['start'] ?? '', 'Début', 'month')
-        . $f("education[$i][end]", $e['end'] ?? '', 'Fin', 'month')
-        . '</div></div>'
-        . $f("education[$i][details]", $e['details'] ?? '', 'Détails (mention, projet, spécialité)')
-        . '</div>';
-};
-
-$langRow = static fn ($i, array $l): string => '<div class="cv-row cv-grid" style="grid-template-columns:1fr 1fr auto;align-items:end;margin-bottom:.5rem">'
-    . $f("languages[$i][name]", $l['name'] ?? '', 'Langue', 'text', 'Ex. Anglais')
-    . $f("languages[$i][level]", $l['level'] ?? '', 'Niveau', 'text', 'Ex. Courant (C1)')
-    . '<button type="button" class="cv-remove" aria-label="Retirer" style="background:none;border:0;color:var(--rouge);cursor:pointer;padding-bottom:12px"><i class="fa-solid fa-xmark"></i></button></div>';
-
-$certRow = static fn ($i, array $c): string => '<div class="cv-row cv-grid" style="grid-template-columns:2fr 2fr 1fr auto;align-items:end;margin-bottom:.5rem">'
-    . $f("certifications[$i][name]", $c['name'] ?? '', 'Certification', 'text', 'Ex. SHRM-CP')
-    . $f("certifications[$i][org]", $c['org'] ?? '', 'Organisme')
-    . $f("certifications[$i][year]", $c['year'] ?? '', 'Année', 'text', '2025', 'maxlength="4"')
-    . '<button type="button" class="cv-remove" aria-label="Retirer" style="background:none;border:0;color:var(--rouge);cursor:pointer;padding-bottom:12px"><i class="fa-solid fa-xmark"></i></button></div>';
-
-$card = 'background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 16px rgba(0,0,0,.05);margin-bottom:1.5rem';
-$hint = 'font-size:13px;color:var(--gris);margin:-.25rem 0 1rem';
 ?>
-<style>
-  .cv-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-  @media (max-width:700px){.cv-grid{grid-template-columns:1fr !important}}
-  .cv-editor h2{font-family:'Poppins','Noto Sans Arabic',sans-serif;font-size:1.25rem;margin-bottom:.5rem}
-</style>
+<link rel="stylesheet" href="<?= $v('assets/css/cv-editor.css') ?>">
 
-<section class="page-header" style="background:var(--noir)">
-  <div class="page-header-inner">
-    <a href="<?= site_url('mon-compte/cv') ?>" style="color:rgba(255,255,255,.7);font-size:14px">← Mes CV</a>
-    <h1 style="color:#fff;margin-top:8px"><?= esc($cv['titre']) ?></h1>
-    <p style="color:rgba(255,255,255,.7)">Structure ATS · <?= esc(CvModel::LANGUES[$cv['langue']] ?? '') ?> · une seule colonne, pas de photo, pas de tableau : c’est ce que les ATS lisent le mieux.</p>
+<div id="cvApp" class="cv-app" data-view="edit">
+<form id="cvForm" action="<?= $url ?>" method="post">
+  <?= csrf_field() ?>
+  <input type="hidden" name="cv_lang" value="<?= esc($lang) ?>">
+  <?php /* Premier bouton du formulaire : c'est lui que la touche Entrée déclenche, pas un changement de langue. */ ?>
+  <button type="submit" name="next" value="stay" hidden>Enregistrer</button>
+
+  <header class="cv-top">
+    <a class="cv-back" href="<?= site_url('mon-compte/cv') ?>">Mes CV</a>
+    <h1 class="sr-only">Modifier le CV</h1>
+    <input class="cv-title" type="text" name="titre" value="<?= esc($cv['titre']) ?>" maxlength="120" aria-label="Nom du CV, visible par vous seulement">
+    <div class="cv-langs" role="group" aria-label="Langue du CV">
+      <?php foreach (CvModel::LANGUES as $code => $name): ?>
+      <button type="submit" name="next" value="lang:<?= $code ?>" lang="<?= $code ?>" aria-pressed="<?= $code === $lang ? 'true' : 'false' ?>"><?= $name ?></button>
+      <?php endforeach; ?>
+    </div>
+    <span class="cv-state" id="cvState" role="status">Enregistré</span>
+    <nav class="cv-actions" aria-label="Exporter et tester">
+      <a href="<?= $url ?>/apercu?print=1">PDF</a>
+      <a href="<?= $url ?>/word">Word</a>
+      <a class="cv-main-action" href="<?= $url ?>/test-ats">Tester le CV (ATS)</a>
+    </nav>
+  </header>
+
+  <div class="cv-tabs" role="group" aria-label="Affichage">
+    <button type="button" data-show="edit" aria-pressed="true">Éditeur</button>
+    <button type="button" data-show="preview" aria-pressed="false">Aperçu</button>
   </div>
-</section>
 
-<section style="background:var(--beige)">
-  <form action="<?= site_url('mon-compte/cv/' . $cv['id']) ?>" method="post" class="cv-editor" dir="<?= $dir ?>" style="max-width:900px;margin:0 auto">
-    <?= csrf_field() ?>
+  <div class="cv-cols">
+    <div class="cv-editor">
+      <?php foreach (['success', 'error'] as $kind): if (session()->getFlashdata($kind)): ?>
+      <div class="alert alert-<?= $kind ?>" role="status"><?= esc(session()->getFlashdata($kind)) ?></div>
+      <?php endif; endforeach; ?>
+      <?php if ($from = session()->getFlashdata('cv_copied_from')): ?>
+      <div class="alert alert-success" role="status">Version <?= esc(CvModel::LANGUES[$lang]) ?> créée à partir de la version <?= esc($from) ?>. Les titres de rubriques sont déjà traduits ; il vous reste à traduire vos textes.</div>
+      <?php endif; ?>
 
-    <?php if (session()->getFlashdata('success')): ?>
-      <div class="alert alert-success" style="margin-bottom:1rem"><?= esc(session()->getFlashdata('success')) ?></div>
-    <?php endif; ?>
+      <section class="cv-block">
+        <h2>Coordonnées</h2>
+        <div class="cv-fields">
+          <?= $input('personal[full_name]', $p['full_name'], 'Nom complet') ?>
+          <?= $input('personal[headline]', $p['headline'], 'Poste visé', 'text', 'Chargée de recrutement IT') ?>
+          <?= $input('personal[email]', $p['email'], 'Email', 'email') ?>
+          <?= $input('personal[phone]', $p['phone'], 'Téléphone', 'tel', '+216') ?>
+          <?= $input('personal[city]', $p['city'], 'Ville, pays', 'text', 'Tunis, Tunisie') ?>
+          <?= $input('personal[linkedin]', $p['linkedin'], 'LinkedIn', 'text', 'linkedin.com/in/…', 'dir="ltr"') ?>
+          <?= $input('personal[website]', $p['website'], 'Site ou portfolio', 'text', '', 'dir="ltr"') ?>
+        </div>
+      </section>
 
-    <div style="<?= $card ?>">
-      <?= $f('titre', $cv['titre'], 'Nom du CV (visible uniquement par vous)', 'text', '', 'maxlength="120"') ?>
+      <section class="cv-block">
+        <h2>Profil</h2>
+        <p>3 à 5 lignes : votre expérience, vos points forts et le poste visé, avec les mots-clés des offres.</p>
+        <?= $area('summary', $d['summary'], 'Votre profil', 5, '', 'maxlength="1500"') ?>
+      </section>
+
+      <?= $repeat('experiences', 'Expérience professionnelle', 'De la plus récente à la plus ancienne. Commencez chaque réalisation par un verbe et chiffrez-la.', 'Ajouter une expérience') ?>
+      <?= $repeat('education', 'Formation', '', 'Ajouter une formation') ?>
+
+      <section class="cv-block">
+        <h2>Compétences</h2>
+        <p>Reprenez les outils et compétences cités dans les offres.</p>
+        <?= $area('skills', implode(', ', $d['skills']), 'Séparées par des virgules', 3, 'Sourcing, Entretien structuré, Excel') ?>
+      </section>
+
+      <?= $repeat('languages', 'Langues', '', 'Ajouter une langue') ?>
+      <?= $repeat('certifications', 'Certifications', 'Facultatif.', 'Ajouter une certification') ?>
+
+      <noscript><button type="submit" name="next" value="stay" class="btn-primary">Enregistrer</button></noscript>
     </div>
 
-    <div style="<?= $card ?>">
-      <h2>1. Coordonnées</h2>
-      <p style="<?= $hint ?>">En texte simple, en haut du CV. Pas d’icônes ni de photo.</p>
-      <div class="cv-grid">
-        <?= $f('personal[full_name]', $p['full_name'], 'Nom complet *') ?>
-        <?= $f('personal[headline]', $p['headline'], 'Titre du poste visé *', 'text', 'Ex. Chargée de recrutement IT') ?>
-        <?= $f('personal[email]', $p['email'], 'E-mail *', 'email') ?>
-        <?= $f('personal[phone]', $p['phone'], 'Téléphone *', 'tel', '+216 ...') ?>
-        <?= $f('personal[city]', $p['city'], 'Ville, pays', 'text', 'Tunis, Tunisie') ?>
-        <?= $f('personal[linkedin]', $p['linkedin'], 'LinkedIn', 'text', 'linkedin.com/in/...') ?>
-        <?= $f('personal[website]', $p['website'], 'Site / portfolio') ?>
-      </div>
+    <div class="cv-preview" id="cvPreview" tabindex="0" role="region" aria-label="Aperçu du CV">
+      <div id="cvSheet"></div>
+      <template id="cvSheetSource"><style><?= view('client/cv/_sheet-style') ?></style><?= view('client/cv/_sheet', ['cv' => $cv]) ?></template>
     </div>
-
-    <div style="<?= $card ?>">
-      <h2>2. Profil</h2>
-      <p style="<?= $hint ?>">3 à 5 lignes : qui vous êtes, vos années d’expérience, vos points forts et le poste visé. Reprenez les mots-clés de vos offres cibles.</p>
-      <textarea name="summary" class="form-input" rows="5" maxlength="1500"><?= esc($d['summary']) ?></textarea>
-    </div>
-
-    <div style="<?= $card ?>">
-      <h2>3. Expérience professionnelle</h2>
-      <p style="<?= $hint ?>">De la plus récente à la plus ancienne. Dates au format mois/année.</p>
-      <div class="cv-list" data-template="tpl-exp">
-        <?php foreach ($d['experiences'] as $i => $e) { echo $expRow($i, $e); } ?>
-      </div>
-      <button type="button" class="btn-secondary cv-add" data-target="tpl-exp">+ Ajouter une expérience</button>
-    </div>
-
-    <div style="<?= $card ?>">
-      <h2>4. Formation</h2>
-      <div class="cv-list" data-template="tpl-edu">
-        <?php foreach ($d['education'] as $i => $e) { echo $eduRow($i, $e); } ?>
-      </div>
-      <button type="button" class="btn-secondary cv-add" data-target="tpl-edu">+ Ajouter une formation</button>
-    </div>
-
-    <div style="<?= $card ?>">
-      <h2>5. Compétences</h2>
-      <p style="<?= $hint ?>">Séparées par des virgules. Privilégiez les compétences techniques et outils cités dans les offres (ex. Sourcing, Entretien structuré, Excel, SAP SuccessFactors).</p>
-      <textarea name="skills" class="form-input" rows="3"><?= esc(implode(', ', $d['skills'])) ?></textarea>
-    </div>
-
-    <div style="<?= $card ?>">
-      <h2>6. Langues</h2>
-      <div class="cv-list" data-template="tpl-lang">
-        <?php foreach ($d['languages'] as $i => $l) { echo $langRow($i, $l); } ?>
-      </div>
-      <button type="button" class="btn-secondary cv-add" data-target="tpl-lang">+ Ajouter une langue</button>
-    </div>
-
-    <div style="<?= $card ?>">
-      <h2>7. Certifications <span style="font-weight:400;font-size:14px;color:var(--gris)">(facultatif)</span></h2>
-      <div class="cv-list" data-template="tpl-cert">
-        <?php foreach ($d['certifications'] as $i => $c) { echo $certRow($i, $c); } ?>
-      </div>
-      <button type="button" class="btn-secondary cv-add" data-target="tpl-cert">+ Ajouter une certification</button>
-    </div>
-
-    <div style="position:sticky;bottom:0;background:var(--beige);padding:1rem 0;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:flex-end;border-top:1px solid var(--beige-dark)">
-      <button type="submit" name="next" value="stay" class="btn-secondary">Enregistrer</button>
-      <button type="submit" name="next" value="preview" class="btn-secondary">Enregistrer et prévisualiser</button>
-      <button type="submit" name="next" value="ats" class="btn-primary">Enregistrer et tester (ATS)</button>
-    </div>
-  </form>
-</section>
-
-<template id="tpl-exp"><?= $expRow('__i__', []) ?></template>
-<template id="tpl-edu"><?= $eduRow('__i__', []) ?></template>
-<template id="tpl-lang"><?= $langRow('__i__', []) ?></template>
-<template id="tpl-cert"><?= $certRow('__i__', []) ?></template>
-
-<script>
-(function () {
-  let counter = Date.now();
-  document.querySelectorAll('.cv-add').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      const tpl = document.getElementById(btn.dataset.target);
-      const list = document.querySelector('.cv-list[data-template="' + btn.dataset.target + '"]');
-      const wrap = document.createElement('div');
-      wrap.innerHTML = tpl.innerHTML.replace(/__i__/g, String(counter++));
-      const row = wrap.firstElementChild;
-      list.appendChild(row);
-      const first = row.querySelector('input,textarea');
-      if (first) first.focus();
-    });
-  });
-  document.addEventListener('click', function (e) {
-    const btn = e.target.closest('.cv-remove');
-    if (btn) btn.closest('.cv-row').remove();
-  });
-  document.querySelectorAll('.cv-list').forEach(function (list) {
-    if (!list.children.length) document.querySelector('.cv-add[data-target="' + list.dataset.template + '"]').click();
-  });
-  window.scrollTo(0, 0);
-})();
-</script>
+  </div>
+</form>
+</div>
+<script src="<?= $v('assets/js/cv-editor.js') ?>" defer></script>

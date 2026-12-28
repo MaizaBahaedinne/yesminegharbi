@@ -1,7 +1,0 @@
-<body style="margin:0;display:flex;flex-wrap:wrap;gap:10px;background:#888"><script>
-(async()=>{const q=new URLSearchParams(location.search),w=q.get('w'),h=q.get('h');
-let t=await(await fetch('/admin/login')).text();const d=new DOMParser().parseFromString(t,'text/html');const f=d.querySelector('form');
-if(f&&f.querySelector('[name=password]')){const b=new URLSearchParams(new FormData(f));b.set('email','admin@test.local');b.set('password','test-admin-pw');await fetch('/admin/login',{method:'POST',body:b})}
-q.get('p').split(',').forEach(p=>{const i=document.createElement('iframe');i.width=w;i.height=h;i.style.border=0;i.src='/'+p;i.onload=()=>{const e=i.contentDocument.documentElement;if(e.scrollWidth>i.clientWidth){i.style.outline='6px solid red'}
-const D=i.contentDocument;(q.get('do')||'').split(',').forEach(a=>{if(a=='bell')D.querySelectorAll('.a-drop')[0].open=true;if(a=='user')D.querySelectorAll('.a-drop')[1].open=true;if(a=='menu')setTimeout(()=>D.getElementById('menuToggle').click(),300)})};document.body.append(i)})})()
-</script>

@@ -5,6 +5,7 @@ namespace App\Controllers\Admin;
 use CodeIgniter\Controller;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
+use CodeIgniter\Model;
 use Psr\Log\LoggerInterface;
 
 abstract class BaseAdminController extends Controller
@@ -17,6 +18,18 @@ abstract class BaseAdminController extends Controller
         LoggerInterface $logger
     ): void {
         parent::initController($request, $response, $logger);
+    }
+
+    /** Slug libre : ajoute -2, -3… si le titre existe déjà. */
+    protected function uniqueSlug(Model $model, string $title): string
+    {
+        $base = url_title($title, '-', true) ?: 'sans-titre';
+        $slug = $base;
+        for ($i = 2; $model->where('slug', $slug)->countAllResults() > 0; $i++) {
+            $slug = $base . '-' . $i;
+        }
+
+        return $slug;
     }
 
     protected function render(string $view, array $data = []): string

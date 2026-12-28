@@ -62,7 +62,7 @@ class Ressources extends BaseAdminController
         if (is_string($data)) {
             return redirect()->back()->withInput()->with('error', $data);
         }
-        $data['slug'] = url_title($data['titre'], '-', true);
+        $data['slug'] = $this->uniqueSlug($this->model, (string) $data['titre']);
         $this->model->insert($data);
         return redirect()->to(base_url('admin/ressources'))->with('success', 'Ressource créée.');
     }

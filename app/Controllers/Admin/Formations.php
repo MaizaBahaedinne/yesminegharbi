@@ -38,7 +38,7 @@ class Formations extends BaseAdminController
     public function store()
     {
         $data = $this->_formData();
-        $data['slug'] = url_title($data['titre'], '-', true);
+        $data['slug'] = $this->uniqueSlug($this->model, (string) $data['titre']);
         $cover = $this->_uploadCover();
         if ($cover) $data['cover_image'] = $cover;
         $id = $this->model->insert($data);

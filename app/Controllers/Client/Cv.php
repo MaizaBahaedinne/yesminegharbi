@@ -107,22 +107,30 @@ class Cv extends BaseController
         }
         $cv = $this->owned($id);
 
-        $data = CvModel::fromInput((array) $this->request->getPost());
+        $data  = CvModel::fromInput((array) $this->request->getPost());
         $titre = trim((string) $this->request->getPost('titre')) ?: $cv['titre'];
+        // Langue du contenu envoyé : elle peut différer de la langue active si deux onglets sont ouverts.
+        $lang  = (string) $this->request->getPost('cv_lang');
+        $lang  = isset(CvModel::LANGUES[$lang]) ? $lang : $cv['langue'];
+        $next  = (string) $this->request->getPost('next');
 
-        $this->cvs->update($id, [
-            'titre' => mb_substr($titre, 0, 120),
-            'data'  => json_encode($data, JSON_UNESCAPED_UNICODE),
-        ]);
+        $switchTo = str_starts_with($next, 'lang:') ? substr($next, 5) : null;
+        $switchTo = isset(CvModel::LANGUES[$switchTo ?? '']) ? $switchTo : null;
 
-        $next = (string) $this->request->getPost('next');
-        $target = match ($next) {
-            'ats'     => 'mon-compte/cv/' . $id . '/test-ats',
-            'preview' => 'mon-compte/cv/' . $id . '/apercu',
-            default   => 'mon-compte/cv/' . $id,
-        };
+        $created = $this->cvs->saveVersion($cv, $titre, $lang, $data, $switchTo);
 
-        return redirect()->to(base_url($target))->with('success', 'CV enregistré.');
+        if ($next === 'autosave') {
+            return $this->response->setJSON([
+                'sheet' => view('client/cv/_sheet', ['cv' => ['data' => $data, 'langue' => $lang]]),
+            ]);
+        }
+
+        $redirect = redirect()->to(base_url('mon-compte/cv/' . $id));
+        if ($created) {
+            return $redirect->with('cv_copied_from', CvModel::LANGUES[$lang]);
+        }
+
+        return $switchTo !== null ? $redirect : $redirect->with('success', 'CV enregistré.');
     }
 
     public function delete(int $id)

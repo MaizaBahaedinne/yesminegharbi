@@ -1,0 +1,66 @@
+/* Éditeur de CV : formulaire à gauche, aperçu en direct à droite. */
+.cv-app { --cv-nav: 72px; --cv-bar: 68px; background: var(--beige); }
+.cv-app section { padding: 0; }
+.cv-top { position: sticky; top: var(--cv-nav); z-index: 20; display: flex; align-items: center; gap: 14px; min-height: var(--cv-bar); padding: 10px max(2.5vw, 16px); background: #fff; border-block: 1px solid var(--beige-dark); }
+.cv-back { font-size: 15px; color: var(--gris); text-underline-offset: 3px; text-decoration: underline; white-space: nowrap; }
+.cv-title { flex: 1 1 140px; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid transparent; border-radius: 10px; background: none; font: inherit; font-size: 18px; font-weight: 600; text-overflow: ellipsis; }
+.cv-title:hover { border-color: var(--beige-dark); }
+.cv-langs, .cv-tabs { display: flex; padding: 4px; border-radius: 99px; background: var(--beige); }
+.cv-langs button, .cv-tabs button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 99px; background: none; font: inherit; font-size: 15px; color: var(--noir); cursor: pointer; white-space: nowrap; }
+.cv-langs button:hover { background: var(--beige-dark); }
+.cv-langs [aria-pressed="true"], .cv-tabs [aria-pressed="true"] { background: var(--noir) !important; color: #fff; font-weight: 600; }
+.cv-state { min-width: 112px; font-size: 14px; color: var(--gris); white-space: nowrap; }
+.cv-state.is-error { color: var(--rouge); font-weight: 600; white-space: normal; }
+.cv-actions { display: flex; align-items: center; gap: 6px; }
+.cv-actions a { display: inline-flex; align-items: center; min-height: 42px; padding: 0 14px; border-radius: 99px; font-size: 15px; font-weight: 500; color: var(--noir); text-decoration: none; white-space: nowrap; }
+.cv-actions a:hover { background: var(--beige); }
+.cv-actions .cv-main-action { padding: 0 20px; background: var(--rouge); color: #fff; font-weight: 600; }
+.cv-actions .cv-main-action:hover { background: #B82A07; }
+.cv-app :is(a, button, .cv-title, .cv-preview):focus-visible { outline: 2px solid var(--noir); outline-offset: 2px; }
+.cv-tabs { display: none; }
+
+.cv-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; max-width: 1760px; margin: 0 auto; padding: 24px max(2.5vw, 16px) 56px; }
+.cv-block { padding: 24px 26px !important; border-radius: 20px; background: #fff; }
+.cv-block + .cv-block { margin-top: 16px; }
+.cv-block h2 { margin: 0 0 14px; font-size: 20px; }
+.cv-block h2 + p { margin: -8px 0 14px; font-size: 15px; color: var(--gris); }
+.cv-fields, .cv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; align-items: end; }
+.cv-row + .cv-row { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--beige-dark); }
+.cv-full { grid-column: 1 / -1; }
+.cv-field { display: block; min-width: 0; }
+.cv-field span { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 500; }
+.cv-field .form-input { width: 100%; min-height: 44px; padding: 8px 13px; border-radius: 10px; }
+.cv-field textarea.form-input { min-height: 96px; display: block; }
+.cv-field .form-input:disabled { opacity: .45; }
+.cv-check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; cursor: pointer; }
+.cv-check input { width: 18px; height: 18px; accent-color: var(--rouge); }
+.cv-remove { grid-column: 1 / -1; justify-self: start; min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--gris); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cv-remove:hover { color: var(--rouge); }
+.cv-add { min-height: 42px; margin-top: 18px; padding: 0 18px; border: 1px solid var(--noir); border-radius: 99px; background: none; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.cv-add:hover { background: var(--noir); color: #fff; }
+
+.cv-preview { position: sticky; top: calc(var(--cv-nav) + var(--cv-bar) + 24px); max-height: calc(100vh - var(--cv-nav) - var(--cv-bar) - 48px); overflow-y: auto; scrollbar-width: thin; background: #fff; box-shadow: 0 10px 34px rgba(60, 40, 10, .16); }
+.cv-app.is-switching .cv-cols { opacity: .5; pointer-events: none; }
+
+@media (max-width: 1280px) {
+  .cv-top { flex-wrap: wrap; position: static; }
+  .cv-title { flex-basis: 60%; }
+  .cv-state { margin-inline-end: auto; }
+  .cv-app { --cv-bar: 0px; }
+}
+@media (max-width: 900px) {
+  .cv-tabs { display: flex; position: sticky; top: var(--cv-nav); z-index: 20; margin: 12px 16px 0; background: #fff; }
+  .cv-tabs button { flex: 1; min-height: 42px; }
+  .cv-cols { grid-template-columns: minmax(0, 1fr); padding-top: 14px; }
+  .cv-app[data-view="edit"] .cv-preview, .cv-app[data-view="preview"] .cv-editor { display: none; }
+  .cv-preview { position: static; max-height: none; }
+  .cv-langs { flex: 1 1 100%; }
+  .cv-langs button { flex: 1; min-height: 42px; }
+  .cv-state { flex: 1; }
+  .cv-block { padding: 20px 18px !important; }
+}
+@media (max-width: 520px) {
+  .cv-fields, .cv-row { grid-template-columns: minmax(0, 1fr); }
+  .cv-actions { width: 100%; }
+  .cv-actions .cv-main-action { margin-inline-start: auto; }
+}

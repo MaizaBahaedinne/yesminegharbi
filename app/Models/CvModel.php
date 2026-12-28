@@ -30,16 +30,65 @@ class CvModel extends Model
     protected $allowedFields = ['user_id', 'titre', 'langue', 'data'];
     protected $useTimestamps = true;
 
+    /** Coordonnées identiques dans toutes les langues d'un même CV. */
+    private const SHARED = ['email', 'phone', 'linkedin', 'website'];
+
     public function forUser(int $userId): array
     {
-        return $this->where('user_id', $userId)->orderBy('updated_at', 'DESC')->findAll();
+        $cvs = $this->where('user_id', $userId)->orderBy('updated_at', 'DESC')->findAll();
+        foreach ($cvs as &$cv) {
+            $cv['versions'] = self::otherVersions(json_decode((string) $cv['data'], true) ?: [], $cv['langue']);
+        }
+
+        return $cvs;
+    }
+
+    /** Versions dans les autres langues, rangées dans la clé « langs » du JSON. */
+    private static function otherVersions(array $raw, string $active): array
+    {
+        $langs = array_filter(array_intersect_key((array) ($raw['langs'] ?? []), self::LANGUES), 'is_array');
+        unset($langs[$active]);
+
+        return array_map(self::withDefaults(...), $langs);
+    }
+
+    /**
+     * Enregistre la version $lang, puis active $switchTo si une autre langue est demandée.
+     * Une langue encore absente part d'une copie de la version enregistrée. Renvoie true dans ce cas.
+     */
+    public function saveVersion(array $cv, string $titre, string $lang, array $data, ?string $switchTo = null): bool
+    {
+        $all = [$cv['langue'] => $cv['data']] + $cv['versions'];
+        $all[$lang] = $data;
+        $active  = $switchTo ?? $lang;
+        $created = ! isset($all[$active]);
+        $all[$active] ??= $data;
+
+        foreach ($all as &$version) {
+            foreach (self::SHARED as $key) {
+                $version['personal'][$key] = $data['personal'][$key];
+            }
+        }
+        unset($version);
+
+        $current = $all[$active];
+        unset($all[$active]);
+        $this->update($cv['id'], [
+            'titre'  => mb_substr($titre, 0, 120),
+            'langue' => $active,
+            'data'   => json_encode($current + ($all ? ['langs' => $all] : []), JSON_UNESCAPED_UNICODE),
+        ]);
+
+        return $created;
     }
 
     public function findOwned(int $id, int $userId): ?array
     {
         $cv = $this->where('id', $id)->where('user_id', $userId)->first();
         if ($cv) {
-            $cv['data'] = self::withDefaults(json_decode((string) $cv['data'], true) ?: []);
+            $raw = json_decode((string) $cv['data'], true) ?: [];
+            $cv['data']     = self::withDefaults($raw);
+            $cv['versions'] = self::otherVersions($raw, $cv['langue']);
         }
 
         return $cv;
@@ -85,7 +134,7 @@ class CvModel extends Model
                 'current' => ! empty($e['current']),
                 'bullets' => self::lines($e['bullets'] ?? '', 12, 400),
             ];
-            if ($row['title'] !== '' || $row['company'] !== '') {
+            if ($row['title'] !== '' || $row['company'] !== '' || $row['bullets']) {
                 $experiences[] = $row;
             }
         }
