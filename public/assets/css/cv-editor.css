@@ -45,6 +45,11 @@
 .cv-offer-actions button + button { background: none; border-color: var(--noir); color: var(--noir); }
 .cv-offer small { display: block; margin-top: 12px; font-size: 14px; color: var(--gris); }
 
+.cv-offer p + p { margin-top: 8px; font-size: 15px; }
+.cv-offer summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+.cv-offer details { margin-top: 12px; }
+.cv-offer ul { margin-top: 8px; padding-inline-start: 20px; font-size: 15px; overflow-wrap: anywhere; }
+
 .cv-preview { position: sticky; top: calc(var(--cv-nav) + var(--cv-bar) + 24px); max-height: calc(100vh - var(--cv-nav) - var(--cv-bar) - 48px); overflow-y: auto; scrollbar-width: thin; background: #fff; box-shadow: 0 10px 34px rgba(60, 40, 10, .16); }
 .cv-app.is-switching .cv-cols { opacity: .5; pointer-events: none; }
 

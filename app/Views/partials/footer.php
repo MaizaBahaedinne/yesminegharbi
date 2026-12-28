@@ -12,7 +12,7 @@
     <li><a href="#"><?= esc(lang('Site.footer.legal')) ?></a></li>
   </ul>
 
-  <span class="footer-copy">© <?= date('Y') ?> Yesmine Gharbi · yesminegharbi.com</span>
+  <span class="footer-copy">© <?= date('Y') ?> Yesmine Gharbi · yesminegharbi.com<br><span dir="ltr">Made with love by <a href="https://persomy.com" target="_blank" rel="noopener">Persomy.com</a></span></span>
 </footer>
 
 <!-- Modal téléchargement ressource gratuite -->

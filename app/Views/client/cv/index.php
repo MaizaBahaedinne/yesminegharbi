@@ -42,10 +42,24 @@
     <?php endif; ?>
 
     <?php if (count($cvs) < $maxCv): ?>
+      <form id="cvImport" action="<?= site_url('mon-compte/cv/importer') ?>" method="post" data-vendor="<?= base_url('assets/vendor/pdfjs') ?>" style="background:#fff;border-radius:16px;padding:1.5rem;margin-bottom:1rem;box-shadow:0 4px 16px rgba(0,0,0,.05)">
+        <?= csrf_field() ?>
+        <input type="hidden" name="texte"><input type="hidden" name="nom_detecte"><input type="hidden" name="titre">
+        <h2 style="font-size:1.3rem;margin-bottom:.35rem">Importer mon CV en PDF</h2>
+        <p style="color:var(--gris);margin-bottom:1rem">Ses rubriques remplissent un CV lisible par les ATS, que vous relisez ensuite. Le fichier reste sur votre appareil : seul son texte est transmis.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center">
+          <input type="file" accept="application/pdf,.pdf" required class="form-input" aria-label="CV au format PDF" style="flex:1 1 260px;padding:11px 14px">
+          <button type="submit" class="btn-primary">Importer</button>
+        </div>
+        <p id="cvImportState" role="status" style="margin-top:.75rem;font-size:15px"></p>
+        <noscript><p>L’import a besoin de JavaScript.</p></noscript>
+      </form>
+      <?php $importJs = 'assets/js/cv-import.js'; ?>
+      <script type="module" src="<?= base_url($importJs) . '?v=' . (is_file(FCPATH . $importJs) ? filemtime(FCPATH . $importJs) : 0) ?>"></script>
       <form action="<?= site_url('mon-compte/cv') ?>" method="post" style="background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 16px rgba(0,0,0,.05)">
         <?= csrf_field() ?>
         <h2 style="font-family:'Poppins','Noto Sans Arabic',sans-serif;font-size:1.3rem;margin-bottom:1rem"><?= $cvs ? 'Créer un autre CV' : 'Créer mon premier CV' ?></h2>
-        <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:1rem;align-items:end">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 1rem;align-items:end">
           <div class="form-group">
             <label for="cv_titre">Nom du CV (pour vous)</label>
             <input type="text" id="cv_titre" name="titre" class="form-input" maxlength="120" placeholder="Ex. CV Chargée de recrutement">
@@ -58,7 +72,7 @@
               <?php endforeach; ?>
             </select>
           </div>
-          <button type="submit" class="btn-primary">Créer</button>
+          <button type="submit" class="btn-primary" style="margin-bottom:20px">Créer</button>
         </div>
       </form>
     <?php else: ?>

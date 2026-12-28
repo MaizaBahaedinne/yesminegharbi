@@ -61,6 +61,7 @@ $routes->post('/mon-compte/mot-de-passe','Client\Dashboard::updatePassword',['as
 $routes->get('/cv-ats',                          'Client\Cv::landing',       ['as' => 'cv-ats']);
 $routes->get('/mon-compte/cv',                   'Client\Cv::index',         ['as' => 'cv-index']);
 $routes->post('/mon-compte/cv',                  'Client\Cv::create',        ['as' => 'cv-create']);
+$routes->post('/mon-compte/cv/importer',         'Client\Cv::import',        ['as' => 'cv-import']);
 $routes->get('/mon-compte/cv/test/(:num)',       'Client\Cv::atsResult/$1',  ['as' => 'cv-ats-result']);
 $routes->get('/mon-compte/cv/(:num)',            'Client\Cv::edit/$1',       ['as' => 'cv-edit']);
 $routes->post('/mon-compte/cv/(:num)',           'Client\Cv::save/$1',       ['as' => 'cv-save']);

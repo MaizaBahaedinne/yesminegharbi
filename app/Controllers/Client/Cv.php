@@ -6,6 +6,7 @@ use App\Controllers\BaseController;
 use App\Libraries\AttemptLimiter;
 use App\Libraries\CvAtsScorer;
 use App\Libraries\CvDocx;
+use App\Libraries\CvTextParser;
 use App\Libraries\CvTranslator;
 use App\Models\CvAtsTestModel;
 use App\Models\CvModel;
@@ -61,11 +62,8 @@ class Cv extends BaseController
         if (($r = $this->requireLogin()) !== null) {
             return $r;
         }
-        $userId = $this->userId();
-
-        if (count($this->cvs->forUser($userId)) >= CvModel::MAX_FREE_CV) {
-            return redirect()->to(base_url('mon-compte/cv'))
-                ->with('error', 'Vous avez atteint la limite de ' . CvModel::MAX_FREE_CV . ' CV gratuits. Supprimez-en un pour en créer un nouveau.');
+        if (($r = $this->requireRoom()) !== null) {
+            return $r;
         }
 
         $langue = (string) $this->request->getPost('langue');
@@ -81,13 +79,50 @@ class Cv extends BaseController
         ]);
 
         $id = $this->cvs->insert([
-            'user_id' => $userId,
+            'user_id' => $this->userId(),
             'titre'   => mb_substr($titre, 0, 120),
             'langue'  => $langue,
             'data'    => json_encode($data, JSON_UNESCAPED_UNICODE),
         ]);
 
         return redirect()->to(base_url('mon-compte/cv/' . $id));
+    }
+
+    /** Crée un CV à partir du texte d'un PDF, lu dans le navigateur (voir cv-import.js). */
+    public function import()
+    {
+        if (($r = $this->requireLogin()) !== null) {
+            return $r;
+        }
+        if (($r = $this->requireRoom()) !== null) {
+            return $r;
+        }
+
+        $text = mb_substr((string) $this->request->getPost('texte'), 0, 60000);
+        if (! mb_check_encoding($text, 'UTF-8') || mb_strlen(trim($text)) < 80) {
+            return redirect()->to(base_url('mon-compte/cv'))->with('error', 'Aucun texte n’a pu être lu dans ce PDF. Réessayez avec un PDF exporté depuis Word ou un éditeur, pas un scan.');
+        }
+
+        $found = (new CvTextParser())->parse($text, mb_substr((string) $this->request->getPost('nom_detecte'), 0, 200));
+        // Même nettoyage que pour une saisie dans l'éditeur.
+        $input = $found['data'];
+        $input['skills'] = implode(',', $input['skills']);
+        foreach ($input['experiences'] as &$row) {
+            $row['bullets'] = implode("\n", $row['bullets']);
+        }
+        unset($row);
+
+        $id = $this->cvs->insert([
+            'user_id' => $this->userId(),
+            'titre'   => mb_substr(trim(strip_tags((string) $this->request->getPost('titre'))) ?: 'CV importé', 0, 120),
+            'langue'  => $found['lang'],
+            'data'    => json_encode(CvModel::fromInput($input), JSON_UNESCAPED_UNICODE),
+        ]);
+
+        return redirect()->to(base_url('mon-compte/cv/' . $id))->with('cv_import', [
+            'unplaced' => $found['unplaced'],
+            'months'   => $found['guessedMonths'],
+        ]);
     }
 
     public function edit(int $id)
@@ -105,6 +140,7 @@ class Cv extends BaseController
                 ? array_keys(array_filter($cv['versions'], static fn ($version) => ! CvModel::isBlank($version)))
                 : [],
             'canTranslate' => CvTranslator::isConfigured(),
+            'translator'   => CvTranslator::provider(),
         ]);
     }
 
@@ -271,6 +307,16 @@ class Cv extends BaseController
             'testsLeft'  => max(0, CvAtsTestModel::FREE_TESTS_PER_DAY - $this->tests->countToday($this->userId())),
             'test'       => $test,
         ]);
+    }
+
+    private function requireRoom()
+    {
+        if (count($this->cvs->forUser($this->userId())) >= CvModel::MAX_FREE_CV) {
+            return redirect()->to(base_url('mon-compte/cv'))
+                ->with('error', 'Vous avez atteint la limite de ' . CvModel::MAX_FREE_CV . ' CV gratuits. Supprimez-en un pour en créer un nouveau.');
+        }
+
+        return null;
     }
 
     private function requireLogin()

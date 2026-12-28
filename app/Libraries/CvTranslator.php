@@ -5,7 +5,8 @@ namespace App\Libraries;
 use App\Models\CvModel;
 
 /**
- * Traduit un CV avec DeepL (clé « deepl.key » du fichier .env).
+ * Traduit un CV avec LibreTranslate, gratuit et installé sur le serveur (« libretranslate.url » du fichier .env),
+ * ou avec DeepL (« deepl.key ») si LibreTranslate n'est pas configuré.
  * Le nom, les coordonnées, les entreprises, les écoles et les certifications ne sont jamais envoyés.
  */
 class CvTranslator
@@ -16,7 +17,16 @@ class CvTranslator
 
     public static function isConfigured(): bool
     {
-        return trim((string) env('deepl.key', '')) !== '';
+        return self::provider() !== null;
+    }
+
+    public static function provider(): ?string
+    {
+        return match (true) {
+            trim((string) env('libretranslate.url', '')) !== '' => 'libretranslate',
+            trim((string) env('deepl.key', '')) !== ''          => 'deepl',
+            default                                             => null,
+        };
     }
 
     /**
@@ -92,41 +102,64 @@ class CvTranslator
     /** @return list<string>|null Traductions dans l'ordre reçu. */
     protected function translate(array $texts, string $from, string $to): ?array
     {
-        $key = trim((string) env('deepl.key', ''));
-        // Les clés de l'offre gratuite se terminent par « :fx » et utilisent un autre serveur.
-        $url = (string) env('deepl.url', str_ends_with($key, ':fx') ? 'https://api-free.deepl.com' : 'https://api.deepl.com');
         $out = [];
-
         foreach (array_chunk($texts, self::BATCH) as $batch) {
-            try {
-                $response = service('curlrequest', ['http_errors' => false], null, null, false)->post($url . '/v2/translate', [
-                    'timeout'         => 20,
-                    'connect_timeout' => 5,
-                    'headers'         => ['Authorization' => 'DeepL-Auth-Key ' . $key, 'Content-Type' => 'application/json'],
-                    'body'            => json_encode([
-                        'text'            => $batch,
-                        'source_lang'     => self::SOURCE[$from],
-                        'target_lang'     => self::TARGET[$to],
-                        'split_sentences' => '0',
-                        'context'         => 'Curriculum vitae, candidature professionnelle.',
-                    ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-                ]);
-            } catch (\Throwable $e) {
-                log_message('error', 'DeepL injoignable : ' . $e->getMessage());
-
+            $found = self::provider() === 'libretranslate' ? $this->libreTranslate($batch, $from, $to) : $this->deepl($batch, $from, $to);
+            if ($found === null || count($found) !== count($batch)) {
                 return null;
             }
-
-            $found = array_column((array) (json_decode((string) $response->getBody(), true)['translations'] ?? []), 'text');
-            if ($response->getStatusCode() !== 200 || count($found) !== count($batch)) {
-                // 403 : clé refusée ; 429 : trop de demandes ; 456 : quota du mois épuisé.
-                log_message('error', 'DeepL a répondu ' . $response->getStatusCode());
-
-                return null;
-            }
-            array_push($out, ...$found);
+            array_push($out, ...array_map('strval', $found));
         }
 
         return $out;
+    }
+
+    private function libreTranslate(array $texts, string $from, string $to): ?array
+    {
+        $json = $this->post(rtrim(trim((string) env('libretranslate.url')), '/') . '/translate', [
+            'q' => $texts, 'source' => $from, 'target' => $to, 'format' => 'text',
+        ], [], 90);
+
+        return isset($json['translatedText']) ? array_values((array) $json['translatedText']) : null;
+    }
+
+    private function deepl(array $texts, string $from, string $to): ?array
+    {
+        $key = trim((string) env('deepl.key', ''));
+        // Les clés de l'offre gratuite se terminent par « :fx » et utilisent un autre serveur.
+        $url  = (string) env('deepl.url', str_ends_with($key, ':fx') ? 'https://api-free.deepl.com' : 'https://api.deepl.com');
+        $json = $this->post($url . '/v2/translate', [
+            'text'            => $texts,
+            'source_lang'     => self::SOURCE[$from],
+            'target_lang'     => self::TARGET[$to],
+            'split_sentences' => '0',
+            'context'         => 'Curriculum vitae, candidature professionnelle.',
+        ], ['Authorization' => 'DeepL-Auth-Key ' . $key], 20);
+
+        return isset($json['translations']) ? array_column($json['translations'], 'text') : null;
+    }
+
+    private function post(string $url, array $body, array $headers, int $timeout): ?array
+    {
+        try {
+            $response = service('curlrequest', ['http_errors' => false], null, null, false)->post($url, [
+                'timeout'         => $timeout,
+                'connect_timeout' => 5,
+                'headers'         => $headers + ['Content-Type' => 'application/json'],
+                'body'            => json_encode($body, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+            ]);
+        } catch (\Throwable $e) {
+            log_message('error', 'Traduction injoignable : ' . $e->getMessage());
+
+            return null;
+        }
+        if ($response->getStatusCode() !== 200) {
+            // DeepL : 403 clé refusée, 429 trop de demandes, 456 quota du mois épuisé.
+            log_message('error', 'Le service de traduction a répondu ' . $response->getStatusCode());
+
+            return null;
+        }
+
+        return json_decode((string) $response->getBody(), true);
     }
 }

@@ -91,6 +91,18 @@ $repeat = static function (string $key, string $title, string $hint, string $add
       <?php foreach (['success', 'error'] as $kind): if (session()->getFlashdata($kind)): ?>
       <div class="alert alert-<?= $kind ?>" role="status"><?= esc(session()->getFlashdata($kind)) ?></div>
       <?php endif; endforeach; ?>
+      <?php if ($import = session()->getFlashdata('cv_import')): ?>
+      <section class="cv-block cv-offer" role="status">
+        <h2>CV importé, à relire</h2>
+        <p>Le classement est automatique : comparez chaque rubrique avec votre PDF avant d’utiliser ce CV.</p>
+        <?php if ($import['months']): ?>
+        <p>Certaines dates n’indiquaient que l’année. Elles ont été placées en janvier ou en décembre : corrigez les mois.</p>
+        <?php endif; ?>
+        <?php if ($import['unplaced']): ?>
+        <details open><summary>Textes non classés, à recopier si utile</summary><ul><?php foreach ($import['unplaced'] as $line): ?><li><?= esc($line) ?></li><?php endforeach; ?></ul></details>
+        <?php endif; ?>
+      </section>
+      <?php endif; ?>
       <?php if ($sources): ?>
       <section class="cv-block cv-offer">
         <h2>Version <?= ['fr' => 'française', 'en' => 'anglaise', 'ar' => 'arabe'][$lang] ?> vierge</h2>
@@ -101,7 +113,11 @@ $repeat = static function (string $key, string $title, string $hint, string $add
           <button type="submit" name="next" value="translate:<?= $code ?>">Traduire depuis <?= ['fr' => 'le français', 'en' => 'l’anglais', 'ar' => 'l’arabe'][$code] ?></button>
           <?php endforeach; ?>
         </div>
+        <?php if ($translator === 'deepl'): ?>
         <small>Vos textes sont envoyés à DeepL, sans votre nom, vos coordonnées, ni les noms d’entreprises et d’écoles.</small>
+        <?php else: ?>
+        <small>La traduction est faite sur notre serveur : vos textes ne sont transmis à aucun autre service.</small>
+        <?php endif; ?>
         <?php else: ?>
         <p>Vos autres versions sont conservées. Remplissez celle-ci dans sa langue.</p>
         <?php endif; ?>
