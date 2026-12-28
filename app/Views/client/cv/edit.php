@@ -91,6 +91,13 @@ $repeat = static function (string $key, string $title, string $hint, string $add
       <?php foreach (['success', 'error'] as $kind): if (session()->getFlashdata($kind)): ?>
       <div class="alert alert-<?= $kind ?>" role="status"><?= esc(session()->getFlashdata($kind)) ?></div>
       <?php endif; endforeach; ?>
+      <?php if ($adapt = session()->getFlashdata('cv_adapt')): ?>
+      <section class="cv-block cv-offer" role="status">
+        <h2><?= esc(lang('Career.adapt.result', [$adapt['before'], $adapt['after']])) ?></h2>
+        <p><?= esc(lang('Career.adapt.result_hint')) ?></p>
+        <ul><?php foreach ($adapt['changes'] as $change): ?><li dir="auto"><?= esc($change) ?></li><?php endforeach; ?></ul>
+      </section>
+      <?php endif; ?>
       <?php if ($import = session()->getFlashdata('cv_import')): ?>
       <section class="cv-block cv-offer" role="status">
         <h2>CV importé, à relire</h2>

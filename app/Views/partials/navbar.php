@@ -61,6 +61,7 @@ $navLinks = [
           <a href="<?= site_url('mon-compte') ?>"><i class="fa-regular fa-user" aria-hidden="true"></i> <?= esc(lang('Site.nav.profile')) ?></a>
           <a href="<?= site_url('mon-compte/commandes') ?>"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> <?= esc(lang('Site.nav.orders')) ?></a>
           <a href="<?= site_url('mon-compte/cv') ?>"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> <?= esc(lang('Site.nav.my_cvs')) ?></a>
+          <a href="<?= site_url('mon-compte/profil-carriere') ?>"><i class="fa-regular fa-star" aria-hidden="true"></i> <?= esc(lang('Career.title')) ?></a>
           <a href="<?= site_url('deconnexion') ?>" class="nav-account-logout"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> <?= esc(lang('Site.nav.logout')) ?></a>
         </div>
       </div>
@@ -98,6 +99,7 @@ $navLinks = [
         <a href="<?= site_url('mon-compte') ?>" class="nav-mobile-account"><span class="nav-avatar"><?= esc($initials) ?></span><?= esc($displayName ?: lang('Site.nav.account')) ?></a>
         <a href="<?= site_url('mon-compte/commandes') ?>" class="nav-mobile-sub"><?= esc(lang('Site.nav.orders')) ?></a>
         <a href="<?= site_url('mon-compte/cv') ?>" class="nav-mobile-sub"><?= esc(lang('Site.nav.my_cvs')) ?></a>
+        <a href="<?= site_url('mon-compte/profil-carriere') ?>" class="nav-mobile-sub"><?= esc(lang('Career.title')) ?></a>
         <a href="<?= site_url('deconnexion') ?>" class="nav-mobile-sub nav-account-logout"><?= esc(lang('Site.nav.logout')) ?></a>
       <?php else: ?>
         <a href="<?= site_url('connexion') ?>" class="nav-login"><?= esc(lang('Site.nav.login_register')) ?></a>

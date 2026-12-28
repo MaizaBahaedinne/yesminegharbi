@@ -1,0 +1,60 @@
+/* Profil Carrière : questionnaire, profil, adaptation du CV. */
+.ck-page { padding: 40px max(5vw, 16px) 64px; background: var(--beige); min-height: 60vh; }
+.ck-narrow, .ck-wide { max-width: 720px; margin: 0 auto; }
+.ck-wide { max-width: 960px; }
+.ck-page .alert { margin-bottom: 16px; }
+.ck-card { padding: 28px; border-radius: 20px; background: #fff; }
+.ck-card + .ck-card, .ck-card + form, form + .ck-card, .ck-plain + .ck-save { margin-top: 16px; }
+.ck-card h2 { margin: 0 0 12px; font-size: 21px; }
+.ck-top { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; font-weight: 500; }
+.ck-foot { margin-top: 20px; }
+.ck-foot a, .ck-note a { text-decoration: underline; text-underline-offset: 3px; }
+.ck-bar { display: block; width: 100%; height: 8px; margin: 10px 0 22px; border: 0; border-radius: 99px; overflow: hidden; appearance: none; background: #fff; accent-color: var(--rouge); }
+.ck-bar::-webkit-progress-bar { background: #fff; }
+.ck-bar::-webkit-progress-value { background: var(--rouge); border-radius: 99px; }
+.ck-bar::-moz-progress-bar { background: var(--rouge); }
+.ck-question { margin: 0 0 20px; font-size: clamp(21px, 2.6vw, 27px); line-height: 1.35; text-wrap: pretty; }
+html[lang="ar"] .ck-question { line-height: 1.7; }
+.ck-page .form-input { width: 100%; font-size: 16px; }
+.ck-page textarea.form-input { display: block; line-height: 1.6; resize: vertical; }
+.ck-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.ck-choices label { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 18px; border: 1px solid #8c8275; border-radius: 99px; font-size: 16px; cursor: pointer; }
+.ck-choices label:hover { background: var(--beige); }
+.ck-choices label:has(:checked) { border-color: var(--noir); background: var(--noir); color: #fff; }
+.ck-choices label:has(:focus-visible) { outline: 3px solid var(--noir); outline-offset: 3px; }
+.ck-tags label { min-height: 42px; padding: 6px 14px; font-size: 15px; }
+.ck-page :is(input[type=checkbox], input[type=radio]) { width: 18px; height: 18px; flex: none; accent-color: var(--rouge); }
+.ck-follow { margin-top: 20px; padding: 18px 20px; border: 2px solid var(--sauge); border-radius: 16px; }
+.ck-follow label { display: block; margin: 4px 0 12px; }
+.ck-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 22px; }
+.ck-link { min-height: 44px; padding: 0 6px; border: 0; background: none; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.ck-danger { color: var(--rouge); }
+.ck-hint { margin-top: 12px; font-size: 15px; color: var(--gris); }
+.ck-card h2 + .ck-hint { margin: -6px 0 16px; }
+.ck-note { margin-bottom: 16px; padding: 14px 18px; border-radius: 12px; background: var(--sauge-light); }
+.ck-steps { display: grid; gap: 10px; margin: 0 0 22px; padding-inline-start: 22px; }
+.ck-use { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; border: 2px solid var(--sauge); }
+.ck-use > div { flex: 1 1 340px; }
+.ck-use h2 { margin-bottom: 6px; }
+.ck-plain { min-width: 0; margin: 0; padding: 0; border: 0; }
+.ck-trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.ck-trio span, .ck-to span { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 500; }
+.ck-item { display: block; }
+.ck-item textarea.form-input, .ck-sentence textarea.form-input { min-height: 0; field-sizing: content; }
+.ck-item + .ck-item { margin-top: 20px; }
+.ck-item span { display: block; margin-bottom: 8px; font-size: 15px; color: var(--gris); }
+.ck-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 16px; }
+.ck-save .ck-hint { margin: 0; }
+.ck-versions { display: grid; gap: 8px; list-style: none; padding: 0; }
+.ck-versions a { text-decoration: underline; text-underline-offset: 3px; }
+.ck-sentence + .ck-sentence { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--beige-dark); }
+.ck-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.ck-why { margin-bottom: 10px; font-size: 15px; color: var(--gris); }
+.ck-to { display: block; margin-top: 12px; }
+.ck-sample { margin: 0; padding: 32px; border-radius: 24px; background: #fff; }
+.ck-sample figcaption { margin-bottom: 14px; font-size: 15px; color: var(--gris); }
+.ck-sample p { margin-bottom: 26px; font-size: 21px; font-weight: 600; line-height: 1.45; }
+.ck-sample span { display: block; height: 8px; margin-top: 12px; border-radius: 99px; background: var(--beige-dark); }
+.ck-sample span:last-child { width: 60%; }
+@media (min-width: 900px) { .p-steps.ck-three { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px) { .ck-card { padding: 22px 18px; } .ck-actions .btn-primary { width: 100%; } }

@@ -5,6 +5,7 @@
     <li><a href="<?= site_url('formations') ?>"><?= esc(lang('Site.nav.training')) ?></a></li>
     <li><a href="<?= site_url('ressources') ?>"><?= esc(lang('Site.nav.resources')) ?></a></li>
     <li><a href="<?= site_url('cv-ats') ?>"><?= esc(lang('Site.nav.cv')) ?></a></li>
+    <li><a href="<?= site_url('profil-carriere') ?>"><?= esc(lang('Career.name')) ?></a></li>
     <li><a href="<?= site_url('actualites') ?>"><?= esc(lang('Site.nav.news')) ?></a></li>
     <li><a href="<?= site_url('entreprises') ?>"><?= esc(lang('Site.nav.companies')) ?></a></li>
     <li><a href="<?= site_url('a-propos') ?>"><?= esc(lang('Site.nav.about')) ?></a></li>

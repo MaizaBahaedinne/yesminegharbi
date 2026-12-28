@@ -35,3 +35,11 @@ $noArrow = static fn (string $s): string => trim(str_replace(['→', '←'], '',
     <p class="p-note"><?= esc(lang('Site.cv_ats.free_limit')) ?></p>
   </div>
 </section>
+<section class="v-section" style="padding-top:0">
+  <div class="v-in">
+    <div style="display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;padding:32px;border-radius:24px;background:#fff">
+      <div style="flex:1 1 380px"><h2 style="font-size:26px;margin-bottom:8px"><?= esc(lang('Career.name')) ?></h2><p><?= esc(lang('Career.intro')) ?></p></div>
+      <a href="<?= site_url('profil-carriere') ?>" class="btn-primary"><?= esc(lang('Career.start')) ?></a>
+    </div>
+  </div>
+</section>

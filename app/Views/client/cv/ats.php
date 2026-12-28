@@ -42,6 +42,13 @@ $card = 'background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 16px
         </div>
       </div>
 
+      <?php if (\App\Libraries\CvAdapter::isWeak($res)): ?>
+      <div style="<?= $card ?>;border:2px solid var(--sauge);display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;justify-content:space-between">
+        <div style="flex:1 1 320px"><h2 style="font-size:1.25rem;margin-bottom:.35rem"><?= esc(lang('Career.card_title')) ?></h2><p style="margin:0"><?= esc(lang(! empty($hasProfile) ? 'Career.card_with' : 'Career.card_without')) ?></p></div>
+        <a href="<?= site_url('mon-compte/cv/test/' . $test['id'] . '/adapter') ?>" class="btn-primary"><?= esc(lang('Career.card_button')) ?></a>
+      </div>
+      <?php endif; ?>
+
       <div style="<?= $card ?>">
         <h2 style="font-family:'Poppins','Noto Sans Arabic',sans-serif;font-size:1.25rem;margin-bottom:1rem">Mots-clés de l’offre</h2>
         <p style="font-size:14px;margin-bottom:.5rem"><strong style="color:var(--sauge)">Trouvés dans votre CV (<?= count($res['matched'] ?? []) ?>)</strong></p>

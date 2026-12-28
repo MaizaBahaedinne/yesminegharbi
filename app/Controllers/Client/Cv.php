@@ -8,6 +8,7 @@ use App\Libraries\CvAtsScorer;
 use App\Libraries\CvDocx;
 use App\Libraries\CvTextParser;
 use App\Libraries\CvTranslator;
+use App\Models\CareerProfileModel;
 use App\Models\CvAtsTestModel;
 use App\Models\CvModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -306,6 +307,7 @@ class Cv extends BaseController
             'history'    => $this->tests->forCv((int) $cv['id'], $this->userId()),
             'testsLeft'  => max(0, CvAtsTestModel::FREE_TESTS_PER_DAY - $this->tests->countToday($this->userId())),
             'test'       => $test,
+            'hasProfile' => (new CareerProfileModel())->current($this->userId(), 'active') !== null,
         ]);
     }
 

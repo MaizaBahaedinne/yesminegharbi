@@ -70,6 +70,19 @@ $routes->get('/mon-compte/cv/(:num)/apercu',     'Client\Cv::preview/$1',    ['a
 $routes->get('/mon-compte/cv/(:num)/word',       'Client\Cv::docx/$1',       ['as' => 'cv-docx']);
 $routes->get('/mon-compte/cv/(:num)/test-ats',   'Client\Cv::atsForm/$1',    ['as' => 'cv-ats-form']);
 $routes->post('/mon-compte/cv/(:num)/test-ats',  'Client\Cv::atsRun/$1',     ['as' => 'cv-ats-run']);
+
+// Profil Carrière (/mon-compte/cv/test/N/adapter : adaptation d'un CV à une offre)
+$routes->get('/profil-carriere',                              'Client\Career::landing',      ['as' => 'career']);
+$routes->get('/mon-compte/profil-carriere',                   'Client\Career::index',        ['as' => 'career-profile']);
+$routes->post('/mon-compte/profil-carriere',                  'Client\Career::save',         ['as' => 'career-save']);
+$routes->post('/mon-compte/profil-carriere/questionnaire',    'Client\Career::start',        ['as' => 'career-start']);
+$routes->get('/mon-compte/profil-carriere/questions/(:num)',  'Client\Career::question/$1',  ['as' => 'career-question']);
+$routes->post('/mon-compte/profil-carriere/questions/(:num)', 'Client\Career::answer/$1',    ['as' => 'career-answer']);
+$routes->get('/mon-compte/profil-carriere/version/(:num)',    'Client\Career::version/$1',   ['as' => 'career-version']);
+$routes->post('/mon-compte/profil-carriere/supprimer',        'Client\Career::delete',       ['as' => 'career-delete']);
+$routes->get('/mon-compte/cv/test/(:num)/adapter',            'Client\Career::adaptForm/$1', ['as' => 'cv-adapt']);
+$routes->post('/mon-compte/cv/test/(:num)/adapter',           'Client\Career::adapt/$1',     ['as' => 'cv-adapt-run']);
+
 $routes->get('/connexion',               'Auth::loginForm',                 ['as' => 'login']);
 $routes->post('/connexion',              'Auth::login');
 $routes->get('/auth/google',             'Auth::googleRedirect',            ['as' => 'google-login']);

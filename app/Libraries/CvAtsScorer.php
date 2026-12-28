@@ -164,18 +164,9 @@ class CvAtsScorer
 
     private function match(array $cv, string $offerText, string $jobTitle): array
     {
-        $cvTokens = array_flip(array_map([$this, 'stem'], $this->tokens(CvModel::toText($cv))));
-        $cvNorm = ' ' . implode(' ', $this->tokens(CvModel::toText($cv))) . ' ';
-
         $keywords = $this->keywords($offerText);
-        $matched = [];
-        $missing = [];
-        foreach ($keywords as $kw) {
-            $found = str_contains($kw, ' ')
-                ? str_contains($cvNorm, ' ' . $kw . ' ')
-                : isset($cvTokens[$this->stem($kw)]);
-            $found ? $matched[] = $kw : $missing[] = $kw;
-        }
+        $missing = $this->notIn($keywords, CvModel::toText($cv));
+        $matched = array_values(array_diff($keywords, $missing));
 
         $pts = $keywords ? 32 * (count($matched) / count($keywords)) : 0;
         $tips = [];
@@ -199,6 +190,32 @@ class CvAtsScorer
             'matched' => $matched,
             'missing' => $missing,
         ];
+    }
+
+    /** Mots-clés (déjà normalisés par keywords()) absents d'un texte. */
+    public function notIn(array $keywords, string $text): array
+    {
+        $tokens = $this->tokens($text);
+        $stems = array_flip(array_map([$this, 'stem'], $tokens));
+        $norm = ' ' . implode(' ', $tokens) . ' ';
+
+        return array_values(array_filter($keywords, fn ($kw) => str_contains($kw, ' ')
+            ? ! str_contains($norm, ' ' . $kw . ' ')
+            : ! isset($stems[$this->stem($kw)])));
+    }
+
+    /** Mot normalisé => mot tel qu'il est écrit dans l'offre, accents compris. */
+    public function originals(string $text): array
+    {
+        $out = [];
+        preg_match_all('/[\p{L}\p{M}\p{N}+#]+/u', $text, $words, PREG_OFFSET_CAPTURE);
+        foreach ($words[0] as [$word, $at]) {
+            // La majuscule de début de phrase ne fait pas partie du mot ; celle de « Excel » si.
+            $starts = preg_match('/(?:^|[.!?:;•\n-])\s*$/u', substr($text, 0, $at)) && ! preg_match('/^.+\p{Lu}/u', $word);
+            $out[$this->tokens($word)[0] ?? ''] ??= $starts ? mb_strtolower($word) : $word;
+        }
+
+        return $out;
     }
 
     /** Most frequent meaningful words (and repeated two-word phrases) of the offer. */
