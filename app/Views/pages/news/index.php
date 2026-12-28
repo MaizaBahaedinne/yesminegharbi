@@ -34,7 +34,7 @@ if ($isEnglish) {
     <?php if (empty($articles)): ?>
       <div style="text-align:center;padding:4rem 1rem">
         <i class="fa-regular fa-newspaper" aria-hidden="true" style="font-size:34px;color:var(--sauge);margin-bottom:1rem"></i>
-        <h2 style="font-family:'Playfair Display',serif"><?= esc($text['empty_title']) ?></h2>
+        <h2 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif"><?= esc($text['empty_title']) ?></h2>
         <p style="color:var(--gris)"><?= esc($text['empty_text']) ?></p>
       </div>
     <?php else: ?>
@@ -52,7 +52,7 @@ if ($isEnglish) {
               <time datetime="<?= esc(date('c', strtotime($article['published_at']))) ?>"><?= esc(date('d/m/Y', strtotime($article['published_at']))) ?></time>
               <?php if ($videos): ?><span style="margin-left:auto;color:var(--sauge)"><i class="fa-brands fa-facebook" aria-hidden="true"></i> <?= count($videos) ?> <?= esc(count($videos) > 1 ? $text['videos'] : $text['video']) ?></span><?php endif; ?>
             </div>
-            <h2 style="font-family:'Playfair Display',serif;font-size:23px;line-height:1.25;margin:0 0 12px"><?= esc($article['titre']) ?></h2>
+            <h2 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:23px;line-height:1.25;margin:0 0 12px"><?= esc($article['titre']) ?></h2>
             <p style="color:var(--gris);font-size:14px;line-height:1.7;margin:0 0 24px;flex:1"><?= esc($article['extrait'] ?: mb_substr(trim(strip_tags($article['contenu'])), 0, 180) . '…') ?></p>
             <a href="<?= site_url('actualites/' . \App\Models\NewsArticleModel::routeSlug($article['slug'])) ?>" style="color:var(--rouge);font-weight:700;font-size:14px;text-decoration:none"><?= esc($text['read']) ?> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
             </div>

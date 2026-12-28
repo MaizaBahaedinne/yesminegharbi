@@ -5,7 +5,7 @@ $activeTab = ($activeTab ?? 'login') === 'register' ? 'register' : 'login';
 <section class="section" style="background:var(--beige);min-height:70vh;display:flex;align-items:center;justify-content:center">
     <div class="container" style="max-width:460px">
         <div style="background:#fff;border-radius:24px;padding:3rem;box-shadow:0 8px 32px rgba(0,0,0,.08)">
-            <h1 style="font-family:'Playfair Display',serif;margin-bottom:.5rem;font-size:1.75rem">Connexion / Inscription</h1>
+            <h1 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;margin-bottom:.5rem;font-size:1.75rem">Connexion / Inscription</h1>
             <p style="color:var(--gris);margin-bottom:1.2rem;font-size:.95rem">Accédez à votre espace et vos ressources</p>
 
             <div id="authTabs" style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;background:#f6f1e8;border:1px solid #e5d7c7;border-radius:12px;padding:.35rem;margin-bottom:1.5rem">

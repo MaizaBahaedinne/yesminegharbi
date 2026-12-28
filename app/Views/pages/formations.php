@@ -46,7 +46,7 @@ $iconesFormation = [
 // Dégradés par thème
 $coverGradients = [
     'cv'          => ['#EA2E00','#FF6B3D'],
-    'entretien'   => ['#1F1F1F','#4A4A4A'],
+    'entretien'   => ['#17332F','#2F4C47'],
     'recrutement' => ['#C49A3C','#E8C060'],
     'branding'    => ['#9DBDB8','#4A8F89'],
 ];
@@ -107,7 +107,7 @@ $coverIcons = [
         ?>
           <div style="width:100%;height:100%;background:linear-gradient(135deg,<?= $g[0] ?>,<?= $g[1] ?>);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px">
             <?= $ico ?>
-            <span style="color:rgba(255,255,255,.95);font-family:'Playfair Display',serif;font-size:14px;font-weight:700;text-align:center;line-height:1.3"><?= esc($shortTitle) ?></span>
+            <span style="color:rgba(255,255,255,.95);font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;text-align:center;line-height:1.3"><?= esc($shortTitle) ?></span>
           </div>
         <?php endif; ?>
         <?php if ($f['statut'] === 'disponible'): ?>

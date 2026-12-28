@@ -56,7 +56,7 @@ $hint = 'font-size:13px;color:var(--gris);margin:-.25rem 0 1rem';
 <style>
   .cv-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
   @media (max-width:700px){.cv-grid{grid-template-columns:1fr !important}}
-  .cv-editor h2{font-family:'Playfair Display',serif;font-size:1.25rem;margin-bottom:.5rem}
+  .cv-editor h2{font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:1.25rem;margin-bottom:.5rem}
 </style>
 
 <section class="page-header" style="background:var(--noir)">

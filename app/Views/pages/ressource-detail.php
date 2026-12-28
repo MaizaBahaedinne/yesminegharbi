@@ -106,7 +106,7 @@ $canAccess = !empty($isLoggedIn) && !empty($hasAccess);
 
       <?php if (!empty($ressource['profil']) && $ressource['profil'] !== 'tous'): ?>
         <div style="margin-top:1.5rem;padding:1.5rem;background:var(--beige);border-radius:16px">
-          <h3 style="font-family:'Playfair Display',serif;margin-bottom:.75rem;font-size:1.1rem;color:var(--noir)">Pour qui ?</h3>
+          <h3 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;margin-bottom:.75rem;font-size:1.1rem;color:var(--noir)">Pour qui ?</h3>
           <p style="color:var(--gris);margin:0"><?= esc($labelProfil[$ressource['profil']] ?? ucfirst($ressource['profil'])) ?></p>
         </div>
       <?php endif; ?>

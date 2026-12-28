@@ -99,7 +99,7 @@ if ($isEnglish) {
     ];
     foreach ($stats as $s): ?>
     <div style="text-align:center;padding:32px 20px;background:white;border-radius:16px;border:1px solid var(--beige-dark)">
-      <span style="display:block;font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:var(--rouge)"><?= $s['num'] ?></span>
+      <span style="display:block;font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:36px;font-weight:700;color:var(--rouge)"><?= $s['num'] ?></span>
       <span style="font-size:13px;color:var(--gris)"><?= $s['label'] ?></span>
     </div>
     <?php endforeach; ?>

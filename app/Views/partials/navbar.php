@@ -12,48 +12,52 @@ $initials = $initials ?: 'U';
 $localeUrl = current_url();
 $isArabic = ($siteLocale ?? 'fr') === 'ar';
 $brandHomeLabel = $isArabic ? 'ياسمين الغربي، الصفحة الرئيسية' : 'Yesmine Gharbi, accueil';
+$languages = ['fr' => 'Français', 'en' => 'English', 'ar' => 'العربية'];
+$currentLocale = isset($languages[$siteLocale ?? '']) ? $siteLocale : 'fr';
+$navLinks = [
+  ['formations',  'training',  ['formations']],
+  ['ressources',  'resources', ['ressources', 'ressources-gratuites', 'ressources-premium']],
+  ['cv-ats',      'cv',        ['cv-ats']],
+  ['entreprises', 'companies', ['entreprises']],
+  ['actualites',  'news',      ['actualites']],
+  ['a-propos',    'about',     ['a-propos']],
+];
 ?>
-<nav>
-  <a href="<?= site_url('/') ?>" class="nav-logo" aria-label="<?= esc($brandHomeLabel) ?>"><span class="nav-brand-name"><?= esc($isArabic ? 'ياسمين' : 'Yesmine') ?> <span><?= esc($isArabic ? 'الغربي' : 'Gharbi') ?></span></span><small><?= esc(lang('Site.tagline')) ?></small></a>
+<nav class="topbar" aria-label="Navigation principale">
+  <a href="<?= site_url('/') ?>" class="nav-logo" aria-label="<?= esc($brandHomeLabel) ?>"><span class="nav-brand-name"><?= esc($isArabic ? 'ياسمين' : 'Yesmine') ?> <span><?= esc($isArabic ? 'الغربي' : 'Gharbi') ?></span></span></a>
 
-  <ul class="nav-links">
-    <li><a href="<?= site_url('a-propos') ?>" class="<?= $seg === 'a-propos' ? 'active' : '' ?>"><?= esc(lang('Site.nav.about')) ?></a></li>
-    <li class="nav-tools-item">
-      <details class="nav-tools-details">
-        <summary class="<?= $seg === 'cv-ats' || ($seg === 'mon-compte' && service('uri')->getSegment(2) === 'cv') ? 'active' : '' ?>"><?= esc(lang('Site.nav.tools')) ?> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
-        <div class="nav-tools-menu">
-          <a href="<?= site_url('cv-ats') ?>"><i class="fa-solid fa-file-circle-check" aria-hidden="true"></i> <?= esc(lang('Site.nav.cv')) ?></a>
-        </div>
-      </details>
-    </li>
-    <li><a href="<?= site_url('formations') ?>" class="<?= $seg === 'formations' ? 'active' : '' ?>"><?= esc(lang('Site.nav.training')) ?></a></li>
-    <li><a href="<?= site_url('ressources') ?>" class="<?= in_array($seg, ['ressources', 'ressources-gratuites', 'ressources-premium'], true) ? 'active' : '' ?>"><?= esc(lang('Site.nav.resources')) ?></a></li>
-    <li><a href="<?= site_url('entreprises') ?>" class="<?= $seg === 'entreprises' ? 'active' : '' ?>"><?= esc(lang('Site.nav.companies')) ?></a></li>
-    <li><a href="<?= site_url('actualites') ?>" class="<?= $seg === 'actualites' ? 'active' : '' ?>"><?= esc(lang('Site.nav.news')) ?></a></li>
-    <li class="nav-search-item">
-      <form action="<?= site_url('recherche') ?>" method="get" class="nav-search-form" role="search">
-        <label class="sr-only" for="nav-search"><?= esc(lang('Site.nav.search_site')) ?></label>
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-        <input id="nav-search" type="search" name="q" placeholder="<?= esc(lang('Site.nav.search')) ?>" minlength="2" maxlength="100" required>
-        <button type="submit" aria-label="<?= esc(lang('Site.nav.search_action')) ?>"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+  <ul class="topbar-links">
+    <?php foreach ($navLinks as [$path, $label, $segments]): ?>
+    <li><a href="<?= site_url($path) ?>"<?= in_array($seg, $segments, true) ? ' class="active" aria-current="page"' : '' ?>><?= esc(lang('Site.nav.' . $label)) ?></a></li>
+    <?php endforeach; ?>
+  </ul>
+
+  <div class="topbar-actions">
+    <details class="topbar-drop topbar-search" data-dropdown>
+      <summary aria-label="<?= esc(lang('Site.nav.search_site')) ?>"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></summary>
+      <form action="<?= site_url('recherche') ?>" method="get" class="topbar-panel" role="search">
+        <input id="nav-search" type="search" name="q" placeholder="<?= esc(lang('Site.nav.search')) ?>" aria-label="<?= esc(lang('Site.nav.search_site')) ?>" minlength="2" maxlength="100" required>
+        <button type="submit" aria-label="<?= esc(lang('Site.nav.search_action')) ?>"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
       </form>
-    </li>
-    <li class="nav-actions">
-      <div class="language-switcher" aria-label="<?= esc(lang('Site.nav.choose_language')) ?>">
-        <?php foreach (['fr' => 'FR', 'en' => 'EN', 'ar' => 'عربي'] as $code => $label): ?>
-          <a href="<?= esc($localeUrl . '?lang=' . $code) ?>" lang="<?= esc($code) ?>" hreflang="<?= esc($code) ?>" class="<?= $siteLocale === $code ? 'active' : '' ?>" <?= $siteLocale === $code ? 'aria-current="true"' : '' ?>><?= esc($label) ?></a>
+    </details>
+
+    <details class="topbar-drop topbar-lang" data-dropdown>
+      <summary aria-label="<?= esc(lang('Site.nav.choose_language')) ?>"><i class="fa-solid fa-globe" aria-hidden="true"></i> <span><?= esc(strtoupper($currentLocale)) ?></span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+      <ul class="topbar-panel">
+        <?php foreach ($languages as $code => $label): ?>
+        <li><a href="<?= esc($localeUrl . '?lang=' . $code) ?>" lang="<?= $code ?>" hreflang="<?= $code ?>"<?= $currentLocale === $code ? ' aria-current="true"' : '' ?>><?= esc($label) ?><?php if ($currentLocale === $code): ?> <i class="fa-solid fa-check" aria-hidden="true"></i><?php endif; ?></a></li>
         <?php endforeach; ?>
-      </div>
-      <a href="<?= site_url('contact') ?>" class="nav-cta"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i><span><?= esc(lang('Site.nav.contact')) ?></span></a>
+      </ul>
+    </details>
+
     <?php if (!empty($isLoggedIn)): ?>
       <div class="nav-account">
-        <button type="button" id="userMenuBtn" class="nav-account-trigger" aria-expanded="false" aria-controls="userMenuPanel">
+        <button type="button" id="userMenuBtn" class="nav-account-trigger" aria-expanded="false" aria-controls="userMenuPanel" aria-label="<?= esc($displayName ?: lang('Site.nav.account')) ?>">
           <span class="nav-avatar"><?= esc($initials) ?></span>
-          <span class="nav-account-name"><?= esc($displayName ?: lang('Site.nav.account')) ?></span>
           <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </button>
         <div id="userMenuPanel" class="nav-account-menu" hidden>
-          <span class="nav-account-heading"><?= esc(lang('Site.nav.my_space')) ?></span>
+          <span class="nav-account-heading"><?= esc($displayName ?: lang('Site.nav.my_space')) ?></span>
           <a href="<?= site_url('mon-compte') ?>"><i class="fa-regular fa-user" aria-hidden="true"></i> <?= esc(lang('Site.nav.profile')) ?></a>
           <a href="<?= site_url('mon-compte/commandes') ?>"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> <?= esc(lang('Site.nav.orders')) ?></a>
           <a href="<?= site_url('mon-compte/cv') ?>"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> <?= esc(lang('Site.nav.my_cvs')) ?></a>
@@ -61,21 +65,21 @@ $brandHomeLabel = $isArabic ? 'ياسمين الغربي، الصفحة الرئ
         </div>
       </div>
     <?php else: ?>
-      <a href="<?= site_url('connexion') ?>" class="nav-login"><?= esc(lang('Site.nav.login')) ?></a>
+      <a href="<?= site_url('connexion') ?>" class="topbar-login"><?= esc(lang('Site.nav.login')) ?></a>
     <?php endif; ?>
-    </li>
-  </ul>
+    <a href="<?= site_url('contact') ?>" class="nav-cta"><?= esc(lang('Site.nav.contact')) ?></a>
 
-  <button class="nav-burger" id="navBurger" aria-label="<?= esc(lang('Site.nav.open_menu')) ?>" aria-expanded="false" aria-controls="navMobile">
-    <i class="fa-solid fa-bars" aria-hidden="true"></i>
-  </button>
+    <button type="button" class="nav-burger" id="navBurger" aria-label="<?= esc(lang('Site.nav.open_menu')) ?>" aria-expanded="false" aria-controls="navMobile">
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+  </div>
 </nav>
 
 <div class="nav-mobile" id="navMobile" aria-hidden="true" inert>
   <button type="button" class="nav-mobile-backdrop" data-close-mobile aria-label="Fermer le menu"></button>
   <div class="nav-mobile-panel" role="dialog" aria-modal="true" aria-label="Navigation principale">
     <div class="nav-mobile-head">
-      <a href="<?= site_url('/') ?>" class="nav-logo" aria-label="<?= esc($brandHomeLabel) ?>"><span class="nav-brand-name"><?= esc($isArabic ? 'ياسمين' : 'Yesmine') ?> <span><?= esc($isArabic ? 'الغربي' : 'Gharbi') ?></span></span><small><?= esc(lang('Site.tagline')) ?></small></a>
+      <a href="<?= site_url('/') ?>" class="nav-logo" aria-label="<?= esc($brandHomeLabel) ?>"><span class="nav-brand-name"><?= esc($isArabic ? 'ياسمين' : 'Yesmine') ?> <span><?= esc($isArabic ? 'الغربي' : 'Gharbi') ?></span></span></a>
       <button type="button" class="nav-mobile-close" data-close-mobile aria-label="<?= esc(lang('Site.nav.close')) ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
     <span class="nav-mobile-label"><?= esc(lang('Site.nav.explore')) ?></span>
@@ -85,13 +89,9 @@ $brandHomeLabel = $isArabic ? 'ياسمين الغربي، الصفحة الرئ
       <input id="mobile-search" type="search" name="q" placeholder="<?= esc(lang('Site.nav.search')) ?>" minlength="2" maxlength="100" required>
       <button type="submit" aria-label="<?= esc(lang('Site.nav.search_action')) ?>"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
     </form>
-    <a href="<?= site_url('a-propos') ?>" class="<?= $seg === 'a-propos' ? 'active' : '' ?>"><?= esc(lang('Site.nav.about')) ?> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-    <span class="nav-mobile-label nav-mobile-tools-label"><?= esc(lang('Site.nav.tools')) ?></span>
-    <a href="<?= site_url('cv-ats') ?>" class="<?= $seg === 'cv-ats' ? 'active' : '' ?>"><?= esc(lang('Site.nav.cv')) ?> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-    <a href="<?= site_url('formations') ?>" class="<?= $seg === 'formations' ? 'active' : '' ?>"><?= esc(lang('Site.nav.training')) ?> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-    <a href="<?= site_url('ressources') ?>" class="<?= in_array($seg, ['ressources', 'ressources-gratuites', 'ressources-premium'], true) ? 'active' : '' ?>"><?= esc(lang('Site.nav.resources')) ?> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-    <a href="<?= site_url('entreprises') ?>" class="<?= $seg === 'entreprises' ? 'active' : '' ?>"><?= esc(lang('Site.nav.companies')) ?> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-    <a href="<?= site_url('actualites') ?>" class="<?= $seg === 'actualites' ? 'active' : '' ?>"><?= esc(lang('Site.nav.news')) ?> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    <?php foreach ($navLinks as [$path, $label, $segments]): ?>
+    <a href="<?= site_url($path) ?>"<?= in_array($seg, $segments, true) ? ' class="active" aria-current="page"' : '' ?>><?= esc(lang('Site.nav.' . $label)) ?></a>
+    <?php endforeach; ?>
     <div class="nav-mobile-actions">
       <a href="<?= site_url('contact') ?>" class="nav-cta"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i> <?= esc(lang('Site.nav.contact')) ?></a>
       <?php if (!empty($isLoggedIn)): ?>
@@ -102,11 +102,6 @@ $brandHomeLabel = $isArabic ? 'ياسمين الغربي، الصفحة الرئ
       <?php else: ?>
         <a href="<?= site_url('connexion') ?>" class="nav-login"><?= esc(lang('Site.nav.login_register')) ?></a>
       <?php endif; ?>
-      <div class="language-switcher language-switcher-mobile" aria-label="<?= esc(lang('Site.nav.choose_language')) ?>">
-        <?php foreach (['fr' => 'FR', 'en' => 'EN', 'ar' => 'عربي'] as $code => $label): ?>
-          <a href="<?= esc($localeUrl . '?lang=' . $code) ?>" lang="<?= esc($code) ?>" hreflang="<?= esc($code) ?>" class="<?= $siteLocale === $code ? 'active' : '' ?>" <?= $siteLocale === $code ? 'aria-current="true"' : '' ?>><?= esc($label) ?></a>
-        <?php endforeach; ?>
-      </div>
     </div>
   </div>
 </div>

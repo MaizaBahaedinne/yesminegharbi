@@ -29,9 +29,9 @@ $prerequis = array_filter(array_map('trim', explode("\n", $formation['prerequis'
 /* ═══ FORMATION DETAIL — styles isolés ═══ */
 
 /* Hero banner */
-.fpage { font-family: 'DM Sans', system-ui, sans-serif; }
+.fpage { font-family: 'Instrument Sans','Noto Sans Arabic',sans-serif; }
 .fhero {
-    background: #1c1d1f;
+    background: #17332F;
     padding: 40px 0 0;
 }
 .fhero-wrap {
@@ -48,7 +48,7 @@ $prerequis = array_filter(array_map('trim', explode("\n", $formation['prerequis'
 
 /* Titre hero */
 .fhero h1 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Instrument Sans','Noto Sans Arabic',sans-serif;
     font-size: clamp(24px, 3.2vw, 38px);
     font-weight: 700;
     color: #fff;
@@ -94,15 +94,15 @@ $prerequis = array_filter(array_map('trim', explode("\n", $formation['prerequis'
 }
 .fcta-inner { padding: 20px; }
 .fcta-price {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Instrument Sans','Noto Sans Arabic',sans-serif;
     font-size: 2rem;
     font-weight: 700;
-    color: #1c1d1f;
+    color: #17332F;
     margin-bottom: 14px;
     line-height: 1;
 }
 .fcta-price-free { color: #ea2e00; }
-.fcta-price small { font-size: .9rem; font-weight: 400; color: #6b7280; font-family: 'DM Sans', sans-serif; }
+.fcta-price small { font-size: .9rem; font-weight: 400; color: #6b7280; font-family: 'Instrument Sans','Noto Sans Arabic',sans-serif; }
 .fcta-btn {
     display: block;
     width: 100%;
@@ -156,7 +156,7 @@ $prerequis = array_filter(array_map('trim', explode("\n", $formation['prerequis'
     border-bottom: 1px solid #e5e7eb;
     font-size: 15px;
     font-weight: 700;
-    color: #1c1d1f;
+    color: #17332F;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -197,7 +197,7 @@ $prerequis = array_filter(array_map('trim', explode("\n", $formation['prerequis'
 details[open] .fchapter-sum { background: #f3f4f6; }
 .fchap-arrow { font-size: 10px; color: #ea2e00; transition: transform .2s; flex-shrink: 0; }
 details[open] .fchap-arrow { transform: rotate(90deg); }
-.fchap-title { font-size: 14px; font-weight: 600; color: #1c1d1f; flex: 1; }
+.fchap-title { font-size: 14px; font-weight: 600; color: #17332F; flex: 1; }
 .fchap-meta { font-size: 12px; color: #9ca3af; }
 
 /* Leçons */
@@ -223,7 +223,7 @@ details[open] .fchap-arrow { transform: rotate(90deg); }
 .fbadge-quiz { background: #fffbeb; border: 1px solid #fde68a; }
 .fbadge-cert { background: #fffbf0; border: 2px solid #c49a3c; }
 .fbadge-ico { font-size: 2rem; flex-shrink: 0; }
-.fbadge-card h3 { font-size: 15px; font-weight: 700; color: #1c1d1f; margin-bottom: 4px; }
+.fbadge-card h3 { font-size: 15px; font-weight: 700; color: #17332F; margin-bottom: 4px; }
 .fbadge-card p { font-size: 13px; color: #6b7280; margin: 0; line-height: 1.6; }
 
 /* Responsive */

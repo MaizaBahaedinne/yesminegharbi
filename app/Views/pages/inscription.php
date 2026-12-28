@@ -4,7 +4,7 @@
 <section class="section" style="background:var(--beige);min-height:70vh;display:flex;align-items:center;justify-content:center">
     <div class="container" style="max-width:480px">
         <div style="background:#fff;border-radius:24px;padding:3rem;box-shadow:0 8px 32px rgba(0,0,0,.08)">
-            <h1 style="font-family:'Playfair Display',serif;margin-bottom:.5rem;font-size:1.75rem">Créer un compte</h1>
+            <h1 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;margin-bottom:.5rem;font-size:1.75rem">Créer un compte</h1>
             <p style="color:var(--gris);margin-bottom:2rem;font-size:.95rem">Accédez à votre espace et vos ressources</p>
 
             <?php if (session()->getFlashdata('success')): ?>

@@ -8,9 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!reduceMotion && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('motion-ready');
     const revealTargets = document.querySelectorAll([
-      '.hero-content', '.hero-visual', '.section-header', '.audience-card',
-      '.formation-card', '.ressources-free', '.b2b-service', '.b2b-stat-card',
-      '.apropos-mini', '.temoignage', '.home-partners-heading', '.home-partners-logos a',
+      '.section-header', '.formation-card', '.b2b-service', '.b2b-stat-card',
       '.partners-heading', '.partner-logo-slide', '.partner-reel-slide'
     ].join(','));
     const revealObserver = new IntersectionObserver((entries, observer) => {
@@ -32,30 +30,33 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const hero = document.querySelector('.hero');
-  const heroParallaxEnabled = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 769px)').matches;
-  if (hero && heroParallaxEnabled && !reduceMotion) {
-    hero.addEventListener('pointermove', (event) => {
-      const bounds = hero.getBoundingClientRect();
-      const horizontal = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
-      const vertical = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
-
-      hero.style.setProperty('--hero-photo-x', (horizontal * 8).toFixed(1) + 'px');
-      hero.style.setProperty('--hero-photo-y', (vertical * 8).toFixed(1) + 'px');
-      hero.style.setProperty('--hero-shape-x', (horizontal * -22).toFixed(1) + 'px');
-      hero.style.setProperty('--hero-shape-y', (vertical * -18).toFixed(1) + 'px');
+  /* ─── Home: profile tabs ───────────────────── */
+  const profileTabs = Array.from(document.querySelectorAll('.v-tab'));
+  if (profileTabs.length) {
+    const selectTab = (tab, focus) => {
+      profileTabs.forEach((item) => {
+        const active = item === tab;
+        item.setAttribute('aria-selected', String(active));
+        item.tabIndex = active ? 0 : -1;
+        document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
+      });
+      if (focus) tab.focus();
+    };
+    profileTabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectTab(tab, false));
+      tab.addEventListener('keydown', (event) => {
+        const rtl = document.documentElement.dir === 'rtl' ? -1 : 1;
+        const step = { ArrowRight: rtl, ArrowLeft: -rtl }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        selectTab(profileTabs[(index + step + profileTabs.length) % profileTabs.length], true);
+      });
     });
-
-    hero.addEventListener('pointerleave', () => {
-      hero.style.setProperty('--hero-photo-x', '0px');
-      hero.style.setProperty('--hero-photo-y', '0px');
-      hero.style.setProperty('--hero-shape-x', '0px');
-      hero.style.setProperty('--hero-shape-y', '0px');
-    });
+    selectTab(profileTabs[0], false);
   }
 
   document.querySelectorAll('[data-carousel]').forEach((track) => {
-    const section = track.closest('.partners-section, .home-partners');
+    const section = track.closest('.partners-section');
     if (!section) return;
 
     section.querySelectorAll('.partner-scroll').forEach((button) => {
@@ -120,12 +121,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const userMenuBtn = document.getElementById('userMenuBtn');
   const userMenuPanel = document.getElementById('userMenuPanel');
 
-  document.querySelectorAll('.nav-tools-details').forEach((details) => {
+  document.querySelectorAll('[data-dropdown]').forEach((details) => {
     const summary = details.querySelector('summary');
     document.addEventListener('click', (event) => {
       if (details.open && !details.contains(event.target)) details.open = false;
     });
-    details.addEventListener('keydown', (event) => {
+    details.addEventListener('toggle', () => {
+      if (details.open) details.querySelector('input')?.focus();
+    });
+    document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && details.open) {
         details.open = false;
         summary?.focus();
@@ -447,13 +451,4 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* ─── Sticky nav shadow on scroll ─────────── */
-  const nav = document.querySelector('nav');
-  if (nav) {
-    window.addEventListener('scroll', () => {
-      nav.style.boxShadow = window.scrollY > 10
-        ? '0 2px 20px rgba(0,0,0,.08)'
-        : 'none';
-    }, { passive: true });
-  }
 });

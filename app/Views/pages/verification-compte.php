@@ -4,7 +4,7 @@
 <section class="section" style="background:var(--beige);min-height:70vh;display:flex;align-items:center;justify-content:center">
     <div class="container" style="max-width:560px">
         <div style="background:#fff;border-radius:24px;padding:3rem;box-shadow:0 8px 32px rgba(0,0,0,.08)">
-            <h1 style="font-family:'Playfair Display',serif;margin-bottom:.75rem;font-size:1.75rem">Valider votre compte</h1>
+            <h1 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;margin-bottom:.75rem;font-size:1.75rem">Valider votre compte</h1>
             <p style="color:var(--gris);margin-bottom:1.5rem;line-height:1.7">
                 Entrez le code à 6 chiffres reçu par email pour continuer.
             </p>

@@ -27,7 +27,7 @@ $iconeRessource = [
         <?= $iconeRessource[$r['type']] ?? '<i class="fa-solid fa-file-lines" aria-hidden="true"></i>' ?>
       </div>
       <span class="ri-badge badge-free" style="margin-bottom:10px;display:inline-block">Gratuit</span>
-      <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:8px"><?= esc($r['titre']) ?></h3>
+      <h3 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:18px;margin-bottom:8px"><?= esc($r['titre']) ?></h3>
       <p style="font-size:14px;color:var(--gris);line-height:1.6;margin-bottom:16px;flex:1"><?= esc($r['description_courte']) ?></p>
       <div style="display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--beige-dark)">
         <span style="font-size:12px;color:var(--gris)"><?= strtoupper(esc($r['type'])) ?></span>

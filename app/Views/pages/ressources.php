@@ -93,7 +93,7 @@ $badgeCss = [
               <?= esc(!empty($r['is_premium']) ? ($text['badges'][$r['tag_badge'] ?? 'premium'] ?? ucfirst($r['tag_badge'] ?? 'premium')) : $text['free_badge']) ?>
             </span>
           </div>
-          <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:8px"><?= esc($r['titre']) ?></h3>
+          <h3 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:18px;margin-bottom:8px"><?= esc($r['titre']) ?></h3>
           <p style="font-size:14px;color:var(--gris);line-height:1.6;margin-bottom:16px;flex:1"><?= esc($r['description_courte']) ?></p>
           <div style="display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--beige-dark)">
             <?php if (!empty($r['is_premium'])): ?>

@@ -1,350 +1,201 @@
 <?php
 /**
  * View: pages/home.php
- * Données : $formations[], $ressources_free[], $ressources_premium[]
+ * Données : $formations[], $ressources_free[], $ressources_premium[], $ressources_rh[],
+ *           $partners[], $testimonials[], $settings[]
  */
 
-$iconesFormation = [
-    'cv'          => '<i class="fa-solid fa-file-lines" aria-hidden="true"></i>',
-    'entretien'   => '<i class="fa-solid fa-microphone" aria-hidden="true"></i>',
-    'recrutement' => '<i class="fa-solid fa-briefcase" aria-hidden="true"></i>',
-    'branding'    => '<i class="fa-solid fa-link" aria-hidden="true"></i>',
+$t = static fn (string $key): string => esc(lang('Site.vitrine.' . $key));
+$h = static fn (string $key): string => esc(lang('Site.home.' . $key));
+$price = static fn (array $item): string => (float) $item['prix'] > 0
+    ? number_format((float) $item['prix'], 0, ',', ' ') . ' TND'
+    : lang('Site.vitrine.premium');
+
+$networks = array_filter([
+    'Instagram' => ['instagram', 'social_instagram'],
+    'TikTok'    => ['tiktok', 'social_tiktok'],
+    'Facebook'  => ['facebook', 'social_facebook'],
+    'LinkedIn'  => ['linkedin', 'social_linkedin'],
+], static fn (array $n): bool => ! empty($settings[$n[0] . '_followers']) && ! empty($settings[$n[0] . '_url']));
+
+$available = array_values(array_filter($formations, static fn (array $f): bool => $f['statut'] === 'disponible'));
+
+// Three short, real next steps for each profile.
+$profiles = [
+    'candidates' => [
+        'text'  => $h('candidates_text'),
+        'cta'   => site_url('cv-ats'),
+        'links' => [[site_url('cv-ats'), lang('Site.vitrine.cv_link'), lang('Site.home.free')]],
+    ],
+    'recruiters' => ['text' => $h('recruiters_text'), 'cta' => site_url('ressources'), 'links' => []],
+    'companies'  => [
+        'text'  => $h('companies_text'),
+        'cta'   => site_url('contact'),
+        'links' => [
+            [site_url('entreprises'), lang('Site.home.company_1'), ''],
+            [site_url('entreprises'), lang('Site.home.company_2'), ''],
+            [site_url('entreprises'), lang('Site.home.company_4'), ''],
+        ],
+    ],
 ];
-$coverGradients = [
-    'cv'          => ['#EA2E00','#FF6B3D'],
-    'entretien'   => ['#1F1F1F','#4A4A4A'],
-    'recrutement' => ['#C49A3C','#E8C060'],
-    'branding'    => ['#9DBDB8','#4A8F89'],
+if ($available !== []) {
+    $profiles['candidates']['links'][] = [site_url('formations/' . $available[0]['slug']), $available[0]['titre'], $price($available[0])];
+}
+$profiles['candidates']['links'][] = [site_url('ressources-gratuites'), lang('Site.home.free_resources_title'), lang('Site.home.free')];
+foreach ($ressources_rh as $r) {
+    $profiles['recruiters']['links'][] = [site_url('ressources/' . $r['slug']), $r['titre'], $r['is_premium'] ? $price($r) : lang('Site.home.free')];
+}
+$profiles['recruiters']['links'][] = [site_url('entreprises'), lang('Site.home.recruiter_3'), ''];
+$profiles['recruiters']['links'][] = [site_url('actualites'), lang('Site.vitrine.news_link'), lang('Site.vitrine.read')];
+
+// Illustration used when a training has no cover image.
+$covers = [
+    'cv'          => '<rect width="400" height="210" fill="#EA2E00"/><path d="M120 40h130l40 40v170H120z" fill="#fff"/><path d="M250 40v40h40z" fill="#f6c3b4"/><circle cx="160" cy="92" r="18" fill="#17332f"/><path d="M190 84h50M190 100h40M142 130h126M142 150h126M142 170h90M142 190h110" stroke="#17332f" stroke-width="7"/>',
+    'entretien'   => '<rect width="400" height="210" fill="#17332f"/><path d="M60 50h170a16 16 0 0 1 16 16v60a16 16 0 0 1-16 16H120l-34 30v-30H60a16 16 0 0 1-16-16V66a16 16 0 0 1 16-16z" fill="#9DBDB8"/><path d="M210 100h130a16 16 0 0 1 16 16v44a16 16 0 0 1-16 16h-14v26l-30-26h-86a16 16 0 0 1-16-16v-44a16 16 0 0 1 16-16z" fill="#fff"/><path d="M74 82h130M74 106h90M224 130h100M224 150h60" stroke="#17332f" stroke-width="7"/>',
+    'branding'    => '<rect width="400" height="210" fill="#9DBDB8"/><rect x="80" y="44" width="240" height="200" rx="14" fill="#fff"/><path d="M80 58a14 14 0 0 1 14-14h212a14 14 0 0 1 14 14v44H80z" fill="#17332f"/><circle cx="134" cy="104" r="32" fill="#EA2E00" stroke="#fff" stroke-width="7"/><path d="M184 124h100M104 160h180M104 182h130" stroke="#17332f" stroke-width="7"/>',
 ];
-$coverIcons = [
-    'cv'          => '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>',
-    'entretien'   => '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>',
-    'recrutement' => '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>',
-    'branding'    => '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>',
-];
-$badgeFormation = [
-    'disponible' => '<span class="formation-badge badge-disponible">Disponible</span>',
-    'bientot'    => '<span class="formation-badge badge-bientot">Bientôt</span>',
-    'archive'    => '',
-];
-$iconeRessource = [
-    'checklist' => '<i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>',
-    'template'  => '<i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>',
-    'ebook'     => '<i class="fa-solid fa-lightbulb" aria-hidden="true"></i>',
-    'guide'     => '<i class="fa-solid fa-chart-column" aria-hidden="true"></i>',
-    'kit'       => '<i class="fa-solid fa-bullseye" aria-hidden="true"></i>',
-    'atelier'   => '<i class="fa-solid fa-video" aria-hidden="true"></i>',
-    'methode'   => '<i class="fa-solid fa-diagram-project" aria-hidden="true"></i>',
-];
+$covers['recrutement'] = $covers['branding'];
 ?>
 
-<!-- =============================================
-     HERO
-     ============================================= -->
-<section class="hero">
-  <div class="hero-content">
-    <div class="hero-eyebrow"><?= esc(lang('Site.home.hero_eyebrow')) ?></div>
-    <h1><?= lang('Site.home.hero_title') ?></h1>
-    <p class="hero-sub"><?= esc(lang('Site.home.hero_text')) ?></p>
-    <div class="hero-btns">
-      <a href="<?= site_url('formations') ?>" class="btn-primary"><?= esc(lang('Site.home.see_trainings')) ?></a>
-      <a href="<?= site_url('ressources-gratuites') ?>" class="btn-secondary"><?= esc(lang('Site.home.free_resources')) ?></a>
-    </div>
-  </div>
+<noscript><style>.v-panel[hidden]{display:block}</style></noscript>
+<section class="v-hero">
+  <div class="v-in v-hero-grid">
+    <div class="v-hero-main">
+      <h1><?= $t('question') ?></h1>
+      <p class="v-lead"><?= $t('lead') ?></p>
 
-  <div class="hero-visual">
-    <div class="hero-photo-frame">
-      <?php
-      // Background-free portrait; falls back to the original photo until it is uploaded.
-      $heroPhoto = 'assets/img/yesmine.jpg';
-      foreach (['png', 'webp', 'jpg'] as $ext) {
-          if (is_file(FCPATH . 'assets/img/yesmine-hero.' . $ext)) {
-              $heroPhoto = 'assets/img/yesmine-hero.' . $ext;
-              break;
-          }
-      }
-      ?>
-      <img src="<?= base_url($heroPhoto) ?>" alt="Yesmine Gharbi" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block;border-radius:inherit">
-    </div>
-    <div class="floating-card floating-card-1">
-      <span class="fc-emoji"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
-      <span><?= esc(lang('Site.home.formation_sold')) ?></span>
-    </div>
-    <div class="floating-card floating-card-2">
-      <span class="fc-emoji"><i class="fa-solid fa-star" aria-hidden="true"></i></span>
-      <span><?= esc(lang('Site.home.reviews')) ?></span>
-    </div>
-  </div>
-</section>
-
-<!-- =============================================
-     TRUST BAND
-     ============================================= -->
-<div class="trust-band">
-  <div class="trust-followers">
-  <?php
-  $nets = [
-      ['key'=>'tiktok',    'label'=>lang('Site.home.social_tiktok'),    'svg'=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z"/></svg>'],
-      ['key'=>'instagram', 'label'=>lang('Site.home.social_instagram'), 'svg'=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>'],
-      ['key'=>'linkedin',  'label'=>lang('Site.home.social_linkedin'),  'svg'=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>'],
-      ['key'=>'facebook',  'label'=>lang('Site.home.social_facebook'),  'svg'=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>'],
-  ];
-  foreach ($nets as $i => $n):
-      $count = $settings[$n['key'].'_followers'] ?? '';
-      $url   = $settings[$n['key'].'_url'] ?? '#';
-      if (!$count) continue;
-  ?>
-  <?php if ($i > 0): ?><div class="trust-sep">|</div><?php endif; ?>
-  <a href="<?= esc($url) ?>" target="_blank" rel="noopener" class="trust-item" style="text-decoration:none">
-    <strong><?= esc($count) ?></strong>
-    <span><?= $n['svg'] ?> <?= $n['label'] ?></span>
-  </a>
-  <?php endforeach; ?>
-  </div>
-
-  <div class="trust-about" id="apropos">
-    <div class="trust-about-content">
-      <h2><?= esc(lang('Site.home.about_title')) ?></h2>
-      <span class="trust-about-title"><?= esc(lang('Site.home.about_role')) ?></span>
-      <p><?= esc(lang('Site.home.about_p1')) ?></p>
-      <p><?= esc(lang('Site.home.about_p2')) ?></p>
-    </div>
-  </div>
-</div>
-
-<!-- =============================================
-     POUR QUI
-     ============================================= -->
-<section id="audience">
-  <div class="section-header">
-    <span class="section-tag"><?= esc(lang('Site.home.audience_tag')) ?></span>
-    <h2><?= esc(lang('Site.home.audience_title')) ?></h2>
-    <p class="section-desc"><?= esc(lang('Site.home.audience_intro')) ?></p>
-  </div>
-  <div class="audience-grid">
-    <div class="audience-card candidat">
-      <span class="audience-icon"><i class="fa-solid fa-bullseye" aria-hidden="true"></i></span>
-      <h3><?= esc(lang('Site.home.candidates')) ?></h3>
-      <p><?= esc(lang('Site.home.candidates_text')) ?></p>
-      <ul class="audience-list">
-        <li><?= esc(lang('Site.home.candidate_1')) ?></li>
-        <li><?= esc(lang('Site.home.candidate_2')) ?></li>
-        <li><?= esc(lang('Site.home.candidate_3')) ?></li>
-        <li><?= esc(lang('Site.home.candidate_4')) ?></li>
-      </ul>
-    </div>
-    <div class="audience-card rh">
-      <span class="audience-icon"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span>
-      <h3><?= esc(lang('Site.home.recruiters')) ?></h3>
-      <p><?= esc(lang('Site.home.recruiters_text')) ?></p>
-      <ul class="audience-list">
-        <li><?= esc(lang('Site.home.recruiter_1')) ?></li>
-        <li><?= esc(lang('Site.home.recruiter_2')) ?></li>
-        <li><?= esc(lang('Site.home.recruiter_3')) ?></li>
-        <li><?= esc(lang('Site.home.recruiter_4')) ?></li>
-      </ul>
-    </div>
-    <div class="audience-card entreprise">
-      <span class="audience-icon"><i class="fa-solid fa-building" aria-hidden="true"></i></span>
-      <h3><?= esc(lang('Site.home.companies')) ?></h3>
-      <p><?= esc(lang('Site.home.companies_text')) ?></p>
-      <ul class="audience-list">
-        <li><?= esc(lang('Site.home.company_1')) ?></li>
-        <li><?= esc(lang('Site.home.company_2')) ?></li>
-        <li><?= esc(lang('Site.home.company_3')) ?></li>
-        <li><?= esc(lang('Site.home.company_4')) ?></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- =============================================
-     FORMATIONS
-     ============================================= -->
-<section class="section-alt" id="formations">
-  <div class="section-header">
-    <span class="section-tag"><?= esc(lang('Site.home.training_tag')) ?></span>
-    <h2><?= lang('Site.home.training_title') ?></h2>
-    <p class="section-desc"><?= esc(lang('Site.home.training_intro')) ?></p>
-  </div>
-
-  <div class="formations-grid">
-    <?php foreach ($formations as $f): ?>
-    <div class="formation-card">
-      <div class="formation-thumb">
-        <?php
-          if (!empty($f['cover_image'])):
-        ?>
-          <img src="<?= base_url('assets/covers/' . esc($f['cover_image'])) ?>" alt="<?= esc($f['titre']) ?>" style="width:100%;height:100%;object-fit:cover;display:block">
-        <?php
-          else:
-            $g = $coverGradients[$f['theme']] ?? ['#EA2E00','#FF6B3D'];
-            $ico = $coverIcons[$f['theme']] ?? $coverIcons['cv'];
-            $shortTitle = mb_strlen($f['titre']) > 30 ? mb_substr($f['titre'],0,30).'…' : $f['titre'];
-        ?>
-          <div style="width:100%;height:100%;background:linear-gradient(135deg,<?= $g[0] ?>,<?= $g[1] ?>);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px">
-            <?= $ico ?>
-            <span style="color:rgba(255,255,255,.95);font-family:'Playfair Display',serif;font-size:13px;font-weight:700;text-align:center;line-height:1.3"><?= esc($shortTitle) ?></span>
-          </div>
-        <?php endif; ?>
-        <?= $badgeFormation[$f['statut']] ?? '' ?>
-      </div>
-      <div class="formation-body">
-        <div class="formation-meta">
-          <span class="tag"><?= esc(ucfirst($f['theme'] === 'branding' ? 'Personal Branding' : ucfirst($f['theme']))) ?></span>
-          <span class="tag"><?= $f['niveau'] === 'tous' ? 'Tous niveaux' : ucfirst(esc($f['niveau'])) ?></span>
-        </div>
-        <h3><?= esc($f['titre']) ?></h3>
-        <p><?= esc($f['description_courte']) ?></p>
-        <div class="formation-footer">
-          <?php if ($f['statut'] === 'bientot'): ?>
-            <div class="prix" style="color:var(--gris)"><?= esc(lang('Site.home.coming_soon')) ?></div>
-            <a href="<?= site_url('formations/' . $f['slug']) ?>" class="btn-sm" style="border-color:var(--beige-dark);color:var(--gris)"><?= esc(lang('Site.home.notify')) ?></a>
-          <?php else: ?>
-            <div class="prix"><?= number_format((float)$f['prix'], 0) ?> TND <span>· <?= (int)$f['modules_count'] ?> modules</span></div>
-            <a href="<?= site_url('formations/' . $f['slug']) ?>" class="btn-sm"><?= esc(lang('Site.home.access')) ?></a>
-          <?php endif; ?>
-        </div>
-      </div>
-    </div>
-    <?php endforeach; ?>
-  </div>
-
-  <div class="center">
-    <a href="<?= site_url('formations') ?>" class="voir-tout"><?= esc(lang('Site.home.all_trainings')) ?></a>
-  </div>
-</section>
-
-<!-- =============================================
-     RESSOURCES
-     ============================================= -->
-<section id="ressources">
-  <div class="section-header">
-    <span class="section-tag"><?= esc(lang('Site.home.resources_tag')) ?></span>
-    <h2><?= esc(lang('Site.home.resources_title')) ?></h2>
-    <p class="section-desc"><?= esc(lang('Site.home.resources_intro')) ?></p>
-  </div>
-
-  <div class="ressources-grid">
-
-    <!-- Gratuites -->
-    <div class="ressources-free">
-      <div class="ressource-header">
-        <h3><?= esc(lang('Site.home.free_resources_title')) ?></h3>
-        <span style="font-size:12px;color:var(--gris)"><?= esc(lang('Site.home.with_email')) ?></span>
-      </div>
-      <div class="ressource-items">
-        <?php foreach ($ressources_free as $r): ?>
-        <button class="ressource-item open-download"
-                data-id="<?= (int)$r['id'] ?>"
-                data-titre="<?= esc($r['titre']) ?>">
-          <div class="ri-icon"><?= $iconeRessource[$r['type']] ?? '<i class="fa-solid fa-file-lines" aria-hidden="true"></i>' ?></div>
-          <div class="ri-info">
-            <h4><?= esc($r['titre']) ?></h4>
-            <span><?= esc(strtoupper($r['type'])) ?></span>
-          </div>
-          <span class="ri-badge badge-free"><?= esc(lang('Site.home.free')) ?></span>
-        </button>
+      <div class="v-tabs" role="tablist" aria-label="<?= $t('profile_label') ?>">
+        <?php foreach (array_keys($profiles) as $key): ?>
+        <button type="button" class="v-tab" role="tab" id="tab-<?= $key ?>" aria-controls="panel-<?= $key ?>" aria-selected="<?= $key === 'candidates' ? 'true' : 'false' ?>"><?= $t('tab_' . $key) ?></button>
         <?php endforeach; ?>
       </div>
-      <div class="email-form">
-        <input type="email" id="quickEmail" placeholder="votre@email.com">
-        <button type="button" onclick="openDownloadAll()"><?= esc(lang('Site.home.download')) ?></button>
+      <?php foreach ($profiles as $key => $profile): ?>
+      <div class="v-panel" role="tabpanel" id="panel-<?= $key ?>" aria-labelledby="tab-<?= $key ?>"<?= $key === 'candidates' ? '' : ' hidden' ?>>
+        <p><?= $profile['text'] ?></p>
+        <ul>
+          <?php foreach (array_slice($profile['links'], 0, 3) as [$url, $label, $note]): ?>
+          <li><a href="<?= esc($url) ?>"><span><?= esc($label) ?></span><?php if ($note !== ''): ?><small><?= esc($note) ?></small><?php endif; ?></a></li>
+          <?php endforeach; ?>
+        </ul>
+        <a href="<?= esc($profile['cta']) ?>" class="btn-primary"><?= $t('cta_' . $key) ?></a>
       </div>
-    </div>
-
-    <!-- Premium -->
-    <div class="ressources-free">
-      <div class="ressource-header">
-        <h3><?= esc(lang('Site.home.premium_resources_title')) ?></h3>
-        <span style="font-size:12px;color:var(--rouge);font-weight:600"><?= esc(lang('Site.home.instant_access')) ?></span>
-      </div>
-      <div class="ressource-items">
-        <?php foreach ($ressources_premium as $r): ?>
-        <a href="<?= site_url('ressources/' . $r['slug']) ?>" class="ressource-item">
-          <div class="ri-icon"><?= $iconeRessource[$r['type']] ?? '<i class="fa-solid fa-file-lines" aria-hidden="true"></i>' ?></div>
-          <div class="ri-info">
-            <h4><?= esc($r['titre']) ?></h4>
-            <span><?= esc(strtoupper($r['type'])) ?></span>
-          </div>
-          <span class="ri-badge badge-premium"><?= number_format((float)$r['prix'], 0) ?> TND</span>
-        </a>
-        <?php endforeach; ?>
-      </div>
-      <div style="margin-top:16px">
-        <a href="<?= site_url('ressources-premium') ?>" class="btn-primary" style="display:block;text-align:center"><?= esc(lang('Site.home.all_resources')) ?></a>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- Partenaires -->
-<section class="home-partners" id="entreprises">
-  <div class="home-partners-heading">
-    <div>
-      <span class="section-tag"><?= esc(lang('Site.home.partners_tag')) ?></span>
-      <h2><?= esc(lang('Site.home.partners_title')) ?></h2>
-    </div>
-    <a href="<?= site_url('entreprises') ?>" class="home-partners-more"><?= esc(lang('Site.home.more')) ?> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-  </div>
-  <?php if (!empty($partners)): ?>
-    <div class="home-partners-carousel-wrap">
-    <div class="partners-controls" aria-label="Défilement des logos partenaires">
-      <button type="button" class="partner-scroll" data-scroll="previous" aria-label="Logos précédents"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-      <button type="button" class="partner-scroll" data-scroll="next" aria-label="Logos suivants"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-    </div>
-    <div class="home-partners-logos partners-autoplay" data-carousel="home-partners" data-autoplay="true" tabindex="0" aria-label="Carrousel des logos partenaires">
-      <?php foreach ($partners as $partner): ?>
-        <a href="<?= site_url('entreprises#partenaires') ?>" aria-label="Découvrir nos collaborations avec <?= esc($partner['nom']) ?>">
-          <img src="<?= base_url(esc($partner['logo'])) ?>" alt="Logo <?= esc($partner['nom']) ?>" loading="lazy">
-        </a>
       <?php endforeach; ?>
     </div>
+    <div class="v-portrait">
+      <img src="<?= base_url('assets/img/yesmine-hero.png') ?>" width="707" height="1052" alt="Yesmine Gharbi" fetchpriority="high">
     </div>
-  <?php endif; ?>
+  </div>
 </section>
 
-<!-- =============================================
-     TÉMOIGNAGES
-     ============================================= -->
-<section id="temoignages">
-  <div class="section-header">
-    <span class="section-tag"><?= esc(lang('Site.home.testimonials_tag')) ?></span>
-    <h2><?= esc(lang('Site.home.testimonials_title')) ?></h2>
-  </div>
-  <div class="temoignages-grid">
-    <?php if (! empty($testimonials)): ?>
-        <?php foreach ($testimonials as $testimonial): ?>
-            <div class="temoignage">
-          <div class="stars\"><?= str_repeat('<i class="fa-solid fa-star" aria-hidden="true"></i>', max(1, min(5, (int) $testimonial['rating']))) ?></div>
-                <p><?= esc($testimonial['quote']) ?></p>
-                <div class="temoignage-author">
-                    <div class="author-avatar" style="background:<?= esc($testimonial['avatar_color'] ?: '#EA2E00') ?>"><?= esc($testimonial['avatar_initials'] ?: strtoupper(substr($testimonial['author_name'], 0, 2))) ?></div>
-                    <div class="author-info"><h4><?= esc($testimonial['author_name']) ?></h4><span><?= esc($testimonial['author_role']) ?></span></div>
-                </div>
-            </div>
-        <?php endforeach; ?>
-    <?php else: ?>
-        <div class="temoignage" style="grid-column:1/-1;text-align:center;">
-            <p><?= esc(lang('Site.home.no_testimonials')) ?></p>
-        </div>
+<section class="v-about" id="apropos">
+  <div class="v-in v-split">
+    <div>
+      <h2><?= $h('about_title') ?></h2>
+      <p class="v-role"><?= $h('about_role') ?></p>
+      <p><?= $h('about_p1') ?></p>
+    </div>
+    <?php if ($networks !== []): ?>
+    <ul class="v-numbers">
+      <?php foreach ($networks as [$net, $label]): ?>
+      <li><a href="<?= esc($settings[$net . '_url']) ?>" target="_blank" rel="noopener"><strong dir="ltr"><?= esc($settings[$net . '_followers']) ?></strong><?= $h($label) ?></a></li>
+      <?php endforeach; ?>
+    </ul>
     <?php endif; ?>
   </div>
 </section>
 
-<!-- =============================================
-     NEWSLETTER CTA FINAL
-     ============================================= -->
-<div class="cta-final" id="contact">
-  <span class="section-tag"><?= esc(lang('Site.home.community_tag')) ?></span>
-  <h2><?= esc(lang('Site.home.newsletter_title')) ?></h2>
-  <p><?= esc(lang('Site.home.newsletter_text')) ?></p>
-  <form class="newsletter-form" id="newsletterForm" novalidate>
-    <?= csrf_field() ?>
-    <input type="email" name="email" placeholder="<?= esc(lang('Site.home.search_placeholder')) ?>" required>
-    <button type="submit"><?= esc(lang('Site.home.subscribe')) ?></button>
-  </form>
-  <p style="font-size:12px;color:var(--gris);margin-top:12px"><?= esc(lang('Site.home.no_spam')) ?></p>
-  <div id="newsletterMsg" style="margin-top:10px;font-size:14px;font-weight:600"></div>
-</div>
+<?php if ($formations !== []): ?>
+<section class="v-section" id="formations">
+  <div class="v-in">
+    <div class="v-head">
+      <h2><?= esc(strip_tags(lang('Site.home.training_title'))) ?></h2>
+      <a href="<?= site_url('formations') ?>"><?= $t('trainings_link') ?></a>
+    </div>
+    <div class="v-trainings">
+      <?php foreach ($formations as $f): ?>
+      <a href="<?= site_url('formations/' . $f['slug']) ?>" class="v-training">
+        <?php if (! empty($f['cover_image'])): ?>
+        <img src="<?= base_url('assets/covers/' . esc($f['cover_image'], 'url')) ?>" alt="" loading="lazy">
+        <?php else: ?>
+        <svg viewBox="0 0 400 210" aria-hidden="true"><?= $covers[$f['theme']] ?? $covers['cv'] ?></svg>
+        <?php endif; ?>
+        <div class="v-training-body">
+          <h3><?= esc($f['titre']) ?></h3>
+          <p><?= esc($f['description_courte']) ?></p>
+          <div class="v-meta">
+            <span><?= (int) $f['modules_count'] > 1 ? (int) $f['modules_count'] . ' ' . $t('modules') : esc($f['heures']) ?></span>
+            <strong><?= $f['statut'] === 'disponible' ? esc($price($f)) : $h('coming_soon') ?></strong>
+          </div>
+        </div>
+      </a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
+<section class="v-section v-tint" id="ressources">
+  <div class="v-in">
+    <div class="v-head">
+      <h2><?= $t('resources_heading') ?></h2>
+      <a href="<?= site_url('ressources') ?>"><?= $t('resources_link') ?></a>
+    </div>
+    <div class="v-resources">
+      <a href="<?= site_url('cv-ats') ?>" class="v-card v-card-cv"><span><?= $t('cv_card') ?></span><small><?= $t('free_tool') ?></small></a>
+      <?php foreach ($ressources_free as $r): ?>
+      <button type="button" class="v-card v-card-free open-download" data-id="<?= (int) $r['id'] ?>" data-titre="<?= esc($r['titre']) ?>"><span><?= esc($r['titre']) ?></span><small><?= $h('free') ?></small></button>
+      <?php endforeach; ?>
+      <?php foreach ($ressources_premium as $r): ?>
+      <a href="<?= site_url('ressources/' . $r['slug']) ?>" class="v-card"><span><?= esc($r['titre']) ?></span><small><?= esc($price($r)) ?></small></a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<?php if (! empty($partners)): ?>
+<section class="v-section" id="entreprises">
+  <div class="v-in">
+    <div class="v-head">
+      <h2><?= $h('partners_tag') ?></h2>
+      <a href="<?= site_url('entreprises') ?>"><?= $t('partners_link') ?></a>
+    </div>
+    <ul class="v-logos">
+      <?php foreach ($partners as $partner): ?>
+      <li><img src="<?= base_url(esc($partner['logo'])) ?>" alt="<?= esc($partner['nom']) ?>" loading="lazy"></li>
+      <?php endforeach; ?>
+    </ul>
+  </div>
+</section>
+<?php endif; ?>
+
+<?php if (! empty($testimonials)): ?>
+<section class="v-section v-tint" id="temoignages">
+  <div class="v-in">
+    <div class="v-head"><h2><?= $h('testimonials_title') ?></h2></div>
+    <div class="v-quotes">
+      <?php foreach ($testimonials as $testimonial): ?>
+      <figure>
+        <blockquote><?= esc($testimonial['quote']) ?></blockquote>
+        <figcaption><strong><?= esc($testimonial['author_name']) ?></strong> <?= esc($testimonial['author_role']) ?></figcaption>
+      </figure>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
+<section class="v-newsletter" id="newsletter">
+  <div class="v-in v-split">
+    <h2><?= $h('newsletter_title') ?></h2>
+    <div>
+      <p><?= $h('newsletter_text') ?></p>
+      <form class="v-form" id="newsletterForm" novalidate>
+        <?= csrf_field() ?>
+        <input type="email" name="email" placeholder="<?= $h('search_placeholder') ?>" aria-label="Email" autocomplete="email" required>
+        <button type="submit" class="btn-primary"><?= $h('subscribe') ?></button>
+        <div id="newsletterMsg" role="status"></div>
+      </form>
+      <small><?= $h('no_spam') ?></small>
+    </div>
+  </div>
+</section>

@@ -12,7 +12,7 @@
 <section class="section" style="background:var(--beige)">
   <div class="container" style="max-width:560px;margin:0 auto">
     <div style="background:#fff;border-radius:16px;padding:2rem;box-shadow:0 4px 16px rgba(0,0,0,.06)">
-      <h2 style="font-family:'Playfair Display',serif;margin:0 0 .65rem;font-size:1.4rem"><?= esc($ressource['titre'] ?? '') ?></h2>
+      <h2 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;margin:0 0 .65rem;font-size:1.4rem"><?= esc($ressource['titre'] ?? '') ?></h2>
       <p style="color:var(--gris);margin-bottom:1rem">Entrez le code reçu par email pour continuer.</p>
 
       <?php if (session()->getFlashdata('success')): ?>

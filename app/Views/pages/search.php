@@ -71,9 +71,9 @@ $totalResults = count($results['formations']) + count($results['ressources']) + 
   .search-page-form .btn-primary{white-space:nowrap}
   .search-hint,.search-count{margin:18px 0;color:var(--gris);font-size:14px}
   .search-result-group{margin-top:34px}
-  .search-result-group h2{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--beige-dark);font:700 23px 'Playfair Display',serif}
+  .search-result-group h2{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--beige-dark);font:700 23px 'Instrument Sans','Noto Sans Arabic',sans-serif}
   .search-result-group h2>i{color:var(--rouge);font-size:17px}
-  .search-result-group h2>span{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 7px;border-radius:20px;background:var(--beige);font:600 12px 'DM Sans',sans-serif}
+  .search-result-group h2>span{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 7px;border-radius:20px;background:var(--beige);font:600 12px 'Instrument Sans','Noto Sans Arabic',sans-serif}
   .search-result-list{display:grid}
   .search-result{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 4px;border-bottom:1px solid #eee9e1;color:var(--noir)}
   .search-result:hover .search-result-copy>strong{color:var(--rouge)}
@@ -83,7 +83,7 @@ $totalResults = count($results['formations']) + count($results['ressources']) + 
   .search-result>i{color:var(--rouge);flex-shrink:0}
   .search-empty{padding:55px 15px;text-align:center;color:var(--gris)}
   .search-empty>i{font-size:30px;color:var(--sauge);margin-bottom:14px}
-  .search-empty h2{font:700 24px 'Playfair Display',serif;color:var(--noir);margin-bottom:8px}
+  .search-empty h2{font:700 24px 'Instrument Sans','Noto Sans Arabic',sans-serif;color:var(--noir);margin-bottom:8px}
   .search-empty p{font-size:14px}
   @media(max-width:560px){.search-page-form{gap:9px;padding-left:12px}.search-page-form input{font-size:14px}.search-page-form .btn-primary{padding:10px 12px;font-size:13px}.search-result-group h2{font-size:20px}}
 </style>

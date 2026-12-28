@@ -25,11 +25,11 @@ $card = 'background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 16px
     <?php if ($res): ?>
       <div style="<?= $card ?>;display:flex;flex-wrap:wrap;gap:2rem;align-items:center">
         <div style="width:140px;height:140px;border-radius:50%;border:10px solid <?= $color ?>;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
-          <span style="font-family:'Playfair Display',serif;font-size:42px;font-weight:700;line-height:1"><?= $score ?></span>
+          <span style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:42px;font-weight:700;line-height:1"><?= $score ?></span>
           <span style="font-size:12px;color:var(--gris)">/ 100</span>
         </div>
         <div style="flex:1;min-width:240px">
-          <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:.25rem"><?= esc($verdict) ?></h2>
+          <h2 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:1.4rem;margin-bottom:.25rem"><?= esc($verdict) ?></h2>
           <?php if (!empty($test['job_title'])): ?>
             <p style="color:var(--gris);margin:0 0 1rem">Poste : <strong><?= esc($test['job_title']) ?></strong> · <?= esc(date('d/m/Y H:i', strtotime((string) $test['created_at']))) ?></p>
           <?php endif; ?>
@@ -43,7 +43,7 @@ $card = 'background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 16px
       </div>
 
       <div style="<?= $card ?>">
-        <h2 style="font-family:'Playfair Display',serif;font-size:1.25rem;margin-bottom:1rem">Mots-clés de l’offre</h2>
+        <h2 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:1.25rem;margin-bottom:1rem">Mots-clés de l’offre</h2>
         <p style="font-size:14px;margin-bottom:.5rem"><strong style="color:var(--sauge)">Trouvés dans votre CV (<?= count($res['matched'] ?? []) ?>)</strong></p>
         <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.25rem">
           <?php foreach ($res['matched'] ?? [] as $k): ?>
@@ -62,7 +62,7 @@ $card = 'background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 16px
       <?php $tips = array_merge(...array_map(static fn ($s) => $s['tips'] ?? [], $res['sections'] ?? [])); ?>
       <?php if ($tips): ?>
         <div style="<?= $card ?>">
-          <h2 style="font-family:'Playfair Display',serif;font-size:1.25rem;margin-bottom:1rem">Comment améliorer votre score</h2>
+          <h2 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:1.25rem;margin-bottom:1rem">Comment améliorer votre score</h2>
           <ul style="padding-inline-start:1.2rem;margin:0;display:grid;gap:.5rem;font-size:15px">
             <?php foreach ($tips as $t): ?><li><?= esc($t) ?></li><?php endforeach; ?>
           </ul>
@@ -73,7 +73,7 @@ $card = 'background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 16px
 
     <form action="<?= site_url('mon-compte/cv/' . $cv['id'] . '/test-ats') ?>" method="post" style="<?= $card ?>">
       <?= csrf_field() ?>
-      <h2 style="font-family:'Playfair Display',serif;font-size:1.25rem;margin-bottom:.5rem"><?= $res ? 'Tester contre une autre offre' : 'Tester mon CV contre une offre' ?></h2>
+      <h2 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:1.25rem;margin-bottom:.5rem"><?= $res ? 'Tester contre une autre offre' : 'Tester mon CV contre une offre' ?></h2>
       <p style="font-size:13px;color:var(--gris);margin-bottom:1rem">Copiez-collez l’annonce complète (missions, profil recherché, compétences).</p>
       <div class="form-group" style="margin-bottom:1rem">
         <label for="job_title">Intitulé du poste</label>
@@ -91,7 +91,7 @@ $card = 'background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 16px
 
     <?php if (!empty($history)): ?>
       <div style="<?= $card ?>">
-        <h2 style="font-family:'Playfair Display',serif;font-size:1.25rem;margin-bottom:1rem">Historique des tests</h2>
+        <h2 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:1.25rem;margin-bottom:1rem">Historique des tests</h2>
         <ul style="list-style:none;padding:0;margin:0;display:grid;gap:.5rem">
           <?php foreach ($history as $h): ?>
             <li>

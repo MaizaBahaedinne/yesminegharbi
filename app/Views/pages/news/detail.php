@@ -61,7 +61,7 @@ $content = \App\Models\NewsArticleModel::sanitizeContent($content);
   .news-hero{position:relative;isolation:isolate;min-height:440px;display:flex;align-items:flex-end;background-color:var(--noir);background-position:center 38%;background-size:cover;border:0}
   .news-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(15,15,15,.58),transparent 72%);z-index:-1}
   .news-hero .page-header-inner{width:100%;margin:0 auto}
-  .news-article-content h2{font-family:'Playfair Display',serif;font-size:23px;line-height:1.35;color:var(--noir);margin:2.25rem 0 .75rem;padding-bottom:.45rem;border-bottom:1px solid var(--beige-dark)}
+  .news-article-content h2{font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:23px;line-height:1.35;color:var(--noir);margin:2.25rem 0 .75rem;padding-bottom:.45rem;border-bottom:1px solid var(--beige-dark)}
   .news-article-content p{margin:0 0 1.25rem}
   .news-article-content blockquote{margin:1rem 0;padding:.75rem 1rem;border-left:3px solid var(--rouge);background:var(--beige);color:var(--gris)}
   @media(max-width:600px){.news-hero{min-height:360px;background-position:center}.news-article-content h2{font-size:20px}}

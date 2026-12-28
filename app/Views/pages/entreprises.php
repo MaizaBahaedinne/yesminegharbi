@@ -95,7 +95,7 @@ if ($isEnglish) {
         </div>
       </div>
 
-      <h3 style="color:white;font-family:'Playfair Display',serif;font-size:26px;margin:40px 0 20px"><?= esc($text['recruit_better']) ?></h3>
+      <h3 style="color:white;font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:26px;margin:40px 0 20px"><?= esc($text['recruit_better']) ?></h3>
 
       <div class="b2b-services">
         <div class="b2b-service">
@@ -149,7 +149,7 @@ if ($isEnglish) {
     ];
     foreach ($steps as $s): ?>
     <div style="background:white;border-radius:16px;padding:28px;border:1px solid var(--beige-dark);text-align:center">
-      <div style="font-family:'Playfair Display',serif;font-size:40px;font-weight:700;color:var(--rouge);margin-bottom:12px"><?= $s['num'] ?></div>
+      <div style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:40px;font-weight:700;color:var(--rouge);margin-bottom:12px"><?= $s['num'] ?></div>
       <h3 style="font-size:16px;font-weight:600;margin-bottom:8px"><?= $s['titre'] ?></h3>
       <p style="font-size:13px;color:var(--gris)"><?= $s['desc'] ?></p>
     </div>

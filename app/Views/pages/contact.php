@@ -11,7 +11,7 @@
 
     <!-- Info -->
     <div>
-      <h3 style="font-family:'Playfair Display',serif;font-size:22px;margin-bottom:24px">Informations</h3>
+      <h3 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:22px;margin-bottom:24px">Informations</h3>
 
       <div style="display:flex;flex-direction:column;gap:20px;margin-bottom:40px">
         <div style="display:flex;gap:14px;align-items:flex-start">

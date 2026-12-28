@@ -23,6 +23,7 @@ class Home extends BaseController
             'formations'         => $formationModel->getAll(3),
             'ressources_free'    => $ressourceModel->getFree(3),
             'ressources_premium' => $ressourceModel->getPremium(4),
+            'ressources_rh'      => $ressourceModel->where('profil', 'recruteur')->orderBy('sort_order', 'ASC')->findAll(2),
             'settings'           => $settingsModel->getAll(),
             'partners'           => (new PartnerModel())->activePartners(),
             'testimonials'       => $testimonialModel->getActive(),

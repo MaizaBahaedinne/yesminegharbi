@@ -44,7 +44,7 @@
     <?php if (count($cvs) < $maxCv): ?>
       <form action="<?= site_url('mon-compte/cv') ?>" method="post" style="background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 16px rgba(0,0,0,.05)">
         <?= csrf_field() ?>
-        <h2 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1rem"><?= $cvs ? 'Créer un autre CV' : 'Créer mon premier CV' ?></h2>
+        <h2 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;font-size:1.3rem;margin-bottom:1rem"><?= $cvs ? 'Créer un autre CV' : 'Créer mon premier CV' ?></h2>
         <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:1rem;align-items:end">
           <div class="form-group">
             <label for="cv_titre">Nom du CV (pour vous)</label>

@@ -4,6 +4,8 @@
   <?php
     $cssPath = FCPATH . 'assets/css/app.css';
     $jsPath  = FCPATH . 'assets/js/app.js';
+    $vitrinePath = FCPATH . 'assets/css/vitrine.css';
+    $vitrineVer  = is_file($vitrinePath) ? filemtime($vitrinePath) : time();
     $cssVer  = is_file($cssPath) ? filemtime($cssPath) : time();
     $jsVer   = is_file($jsPath) ? filemtime($jsPath) : time();
   ?>
@@ -21,12 +23,13 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   <?php if (($siteLocale ?? 'fr') === 'ar'): ?>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <?php endif; ?>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=' . $cssVer) ?>">
+  <link rel="stylesheet" href="<?= base_url('assets/css/vitrine.css?v=' . $vitrineVer) ?>">
   <link rel="icon" href="<?= base_url('assets/images/favicon.svg') ?>" type="image/svg+xml">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>

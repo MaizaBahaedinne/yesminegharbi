@@ -32,7 +32,7 @@ $promoCodeValue = old('promo_code', $promoCode ?? '');
       <?php endif; ?>
 
       <div style="border:1px solid #eee;border-radius:12px;padding:1rem;margin-bottom:1rem">
-        <h3 style="font-family:'Playfair Display',serif;margin:0 0 .35rem;font-size:1.2rem"><?= esc($ressource['titre'] ?? '') ?></h3>
+        <h3 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;margin:0 0 .35rem;font-size:1.2rem"><?= esc($ressource['titre'] ?? '') ?></h3>
         <p style="color:var(--gris);margin:0"><?= esc($ressource['description_courte'] ?? '') ?></p>
       </div>
 
@@ -88,7 +88,7 @@ $promoCodeValue = old('promo_code', $promoCode ?? '');
     </div>
 
     <aside style="background:#fff;border-radius:16px;padding:1.25rem;box-shadow:0 4px 16px rgba(0,0,0,.06)">
-      <h3 style="font-family:'Playfair Display',serif;margin:0 0 1rem;font-size:1.2rem">Récapitulatif</h3>
+      <h3 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;margin:0 0 1rem;font-size:1.2rem">Récapitulatif</h3>
       <div style="display:flex;justify-content:space-between;margin-bottom:.5rem;color:var(--gris)">
         <span>Prix de base</span>
         <strong style="color:var(--noir)"><?= number_format((float) ($pricing['base'] ?? 0), 0, ',', ' ') ?> TND</strong>

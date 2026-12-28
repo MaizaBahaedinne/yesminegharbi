@@ -10,7 +10,7 @@
 <section class="section" style="background:var(--beige)">
     <div class="container" style="max-width:960px;margin:0 auto">
         <div style="background:#fff;border-radius:16px;padding:2rem;box-shadow:0 4px 16px rgba(0,0,0,.06)">
-            <h2 style="font-family:'Playfair Display',serif;margin-bottom:1.5rem;font-size:1.4rem">Mes commandes</h2>
+            <h2 style="font-family:'Instrument Sans','Noto Sans Arabic',sans-serif;margin-bottom:1.5rem;font-size:1.4rem">Mes commandes</h2>
             <?php if (empty($resources)): ?>
                 <p style="color:var(--gris);text-align:center;padding:3rem 0">Vous n'avez pas encore de commandes.</p>
             <?php else: ?>
