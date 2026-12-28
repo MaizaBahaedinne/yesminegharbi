@@ -78,6 +78,7 @@ $routes->post('/mon-compte/profil-carriere',                  'Client\Career::sa
 $routes->post('/mon-compte/profil-carriere/questionnaire',    'Client\Career::start',        ['as' => 'career-start']);
 $routes->get('/mon-compte/profil-carriere/questions/(:num)',  'Client\Career::question/$1',  ['as' => 'career-question']);
 $routes->post('/mon-compte/profil-carriere/questions/(:num)', 'Client\Career::answer/$1',    ['as' => 'career-answer']);
+$routes->post('/mon-compte/profil-carriere/transcrire',       'Client\Career::transcribe',   ['as' => 'career-voice']);
 $routes->get('/mon-compte/profil-carriere/version/(:num)',    'Client\Career::version/$1',   ['as' => 'career-version']);
 $routes->post('/mon-compte/profil-carriere/supprimer',        'Client\Career::delete',       ['as' => 'career-delete']);
 $routes->get('/mon-compte/cv/test/(:num)/adapter',            'Client\Career::adaptForm/$1', ['as' => 'cv-adapt']);

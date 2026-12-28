@@ -121,6 +121,17 @@ class CareerProfileTest extends DatabaseFeatureTestCase
         $this->assertNull((new CareerProfileModel())->current((int) $this->user['id'], 'active'));
     }
 
+    public function testVoiceNeedsAnAccountAndAConfiguredService(): void
+    {
+        $this->withSession([])->csrfPost(self::HOME . '/transcrire')->assertStatus(401);
+        $this->user = $this->createUser();
+        $this->send(self::HOME . '/transcrire')->assertStatus(422);
+        $this->send(self::HOME . '/questionnaire');
+        $page = $this->withSession($this->sessionFor($this->user))->get(self::HOME . '/questions/1');
+        $page->assertSee('data-listen=');
+        $page->assertDontSee('data-record=');
+    }
+
     public function testAdaptingAddsOnlyWhatWasTicked(): void
     {
         $this->user = $this->createUser();

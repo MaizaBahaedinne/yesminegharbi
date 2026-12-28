@@ -50,9 +50,13 @@ class CareerInterview
 
     public static function question(string $key, array $answers): string
     {
-        $id = str_starts_with($key, 'x') ? self::family($answers['job']['text'] ?? '', $answers['domain']['text'] ?? '') . '_' . $key : $key;
+        return lang('Career.q.' . self::questionId($key, $answers));
+    }
 
-        return lang('Career.q.' . $id);
+    /** Identifiant du texte (et de l'enregistrement audio) : dépend du métier au temps 3. */
+    public static function questionId(string $key, array $answers): string
+    {
+        return str_starts_with($key, 'x') ? self::family($answers['job']['text'] ?? '', $answers['domain']['text'] ?? '') . '_' . $key : $key;
     }
 
     /** Relance à poser après cette réponse, ou null. Une seule par question, cinq au plus sur tout le parcours. */

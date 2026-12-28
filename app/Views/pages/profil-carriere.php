@@ -40,6 +40,7 @@
       <div class="p-buttons"><?= $button ?></div>
     </div>
     <ul class="p-checks">
+      <?php if (\App\Libraries\SpeechToText::isConfigured()): ?><li><?= esc(lang('Career.voice.landing')) ?></li><?php endif; ?>
       <?php foreach (lang('Career.good') as $line): ?><li><?= esc($line) ?></li><?php endforeach; ?>
     </ul>
   </div>

@@ -1,0 +1,21 @@
+[Unit]
+Description=Transcription Whisper (local)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=whisper
+WorkingDirectory=/var/lib/whisper
+Environment=HOME=/var/lib/whisper
+Environment=WHISPER_MODEL=small
+Environment=WHISPER_THREADS=2
+ExecStart=/opt/whisper/bin/python /opt/whisper/service.py
+Restart=on-failure
+RestartSec=30
+MemoryMax=1500M
+MemorySwapMax=0
+CPUQuota=200%
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

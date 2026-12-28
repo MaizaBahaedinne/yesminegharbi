@@ -3,9 +3,11 @@
 namespace App\Controllers\Client;
 
 use App\Controllers\BaseController;
+use App\Libraries\AttemptLimiter;
 use App\Libraries\CareerInterview;
 use App\Libraries\CvAdapter;
 use App\Libraries\CvAtsScorer;
+use App\Libraries\SpeechToText;
 use App\Models\CareerProfileModel;
 use App\Models\CvAtsTestModel;
 use App\Models\CvModel;
@@ -104,6 +106,7 @@ class Career extends BaseController
             'type'       => CareerInterview::QUESTIONS[$key][2],
             'question'   => CareerInterview::question($key, $draft['answers']),
             'answer'     => $draft['answers'][$key] ?? [],
+            'answers'    => $draft['answers'],
         ]);
     }
 
@@ -153,6 +156,30 @@ class Career extends BaseController
         $this->profiles->saveAnswers($draft['id'], $answers, min($n + 1, count(CareerInterview::QUESTIONS)));
 
         return $n < count(CareerInterview::QUESTIONS) ? $this->toQuestion($n + 1) : $this->finish($draft, $answers);
+    }
+
+    /** Vocal envoyé par career-voice.js : renvoie le texte, sans rien conserver. */
+    public function transcribe()
+    {
+        $fail = fn (int $status, string $key) => $this->response->setStatusCode($status)->setJSON(['error' => lang('Career.voice.' . $key)]);
+        if (! session()->has('user_id')) {
+            return $fail(401, 'failed');
+        }
+        $file = $this->request->getFile('audio');
+        if (! SpeechToText::isConfigured() || $file === null || ! $file->isValid() || $file->getSize() > SpeechToText::MAX_BYTES) {
+            return $fail(422, 'failed');
+        }
+        if (! AttemptLimiter::allow('career-voice', (string) $this->userId(), 80, DAY)) {
+            return $fail(429, 'limit');
+        }
+        // Libère la session : les autres pages de la personne ne doivent pas attendre la transcription.
+        session_write_close();
+        $text = (new SpeechToText())->transcribe((string) file_get_contents($file->getTempName()), $this->viewData['siteLocale']);
+        if ($text === null || $text === '') {
+            return $fail($text === null ? 502 : 422, $text === null ? 'failed' : 'empty');
+        }
+
+        return $this->response->setJSON(['text' => $text]);
     }
 
     private function finish(array $draft, array $answers)

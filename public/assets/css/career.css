@@ -52,3 +52,21 @@ html[lang="ar"] .ck-question { line-height: 1.7; }
 .ck-why { margin-bottom: 10px; font-size: 15px; color: var(--gris); }
 .ck-to { display: block; margin-top: 12px; }
 @media (max-width: 600px) { .ck-card { padding: 22px 18px; } .ck-actions .btn-primary { width: 100%; } }
+
+/* Écoute et réponse vocale */
+.ck-page [hidden] { display: none !important; }
+.ck-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: -6px 0 20px; }
+.ck-tools:not(:has(> :not([hidden]))) { display: none; }
+.ck-tools label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; cursor: pointer; }
+.ck-follow .ck-tools { margin: 0 0 12px; }
+.ck-follow .ck-tools label { margin: 0; }
+.ck-listen, .ck-record button { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 1px solid var(--noir); border-radius: 99px; background: none; color: var(--noir); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.ck-listen:hover, .ck-listen[aria-pressed="true"] { background: var(--sauge); }
+.ck-record { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 14px; }
+.ck-record button { min-height: 52px; padding: 0 24px; background: var(--noir); color: #fff; font-size: 16px; }
+.ck-record button:hover { background: #333; }
+.ck-record.is-recording button { border-color: var(--rouge); background: var(--rouge); }
+.ck-record button:disabled { opacity: .5; cursor: wait; }
+.ck-record p { flex: 1 1 200px; margin: 0; font-size: 15px; }
+[data-interview][aria-busy="true"] form { opacity: .5; }
+@media (max-width: 600px) { .ck-record button { width: 100%; justify-content: center; } }
