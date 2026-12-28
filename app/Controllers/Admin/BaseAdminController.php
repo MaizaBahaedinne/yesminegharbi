@@ -21,7 +21,9 @@ abstract class BaseAdminController extends Controller
 
     protected function render(string $view, array $data = []): string
     {
-        $data['unread']  = \Config\Database::connect()->table('contact_messages')->where('is_read', 0)->countAllResults();
+        $db = \Config\Database::connect();
+        $data['unread']        = $db->table('contact_messages')->where('is_read', 0)->countAllResults();
+        $data['notifications'] = $db->table('contact_messages')->select('id, nom, message, created_at')->where('is_read', 0)->orderBy('created_at', 'DESC')->limit(5)->get()->getResultArray();
         $data['content'] = view($view, $data);
         return view('admin/layouts/main', $data);
     }

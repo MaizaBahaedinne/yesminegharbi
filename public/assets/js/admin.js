@@ -1,26 +1,47 @@
 (function () {
   'use strict';
 
-  // Menu mobile
+  // Menu : tiroir sur mobile, masquable sur grand écran (choix mémorisé)
+  const root = document.documentElement;
   const menu = document.getElementById('menu');
   const toggle = document.getElementById('menuToggle');
   const veil = document.getElementById('menuVeil');
-  function setMenu(open) {
-    menu.classList.toggle('is-open', open);
+  const small = window.matchMedia('(max-width:900px)');
+  function sync() {
+    const open = small.matches ? menu.classList.contains('is-open') : !root.classList.contains('menu-off');
     toggle.setAttribute('aria-expanded', String(open));
-    veil.hidden = !open;
+    veil.hidden = !(small.matches && open);
   }
-  if (menu && toggle && veil) {
-    toggle.addEventListener('click', function () {
-      const open = !menu.classList.contains('is-open');
-      setMenu(open);
-      if (open) menu.querySelector('a').focus();
+  function closeDrawer() { menu.classList.remove('is-open'); sync(); }
+  toggle.addEventListener('click', function () {
+    if (small.matches) {
+      menu.classList.toggle('is-open');
+      sync();
+      if (menu.classList.contains('is-open')) menu.querySelector('a').focus();
+      return;
+    }
+    const off = root.classList.toggle('menu-off');
+    try { localStorage.setItem('adminMenu', off ? 'off' : 'on'); } catch (e) { /* stockage bloqué */ }
+    sync();
+  });
+  veil.addEventListener('click', closeDrawer);
+  small.addEventListener('change', closeDrawer);
+  sync();
+
+  // Notifications et menu utilisateur
+  const drops = document.querySelectorAll('.a-drop');
+  document.addEventListener('click', function (event) {
+    drops.forEach(function (drop) {
+      if (!drop.contains(event.target) || event.target.closest('.a-drop-panel a')) drop.open = false;
     });
-    veil.addEventListener('click', function () { setMenu(false); });
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && menu.classList.contains('is-open')) { setMenu(false); toggle.focus(); }
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    drops.forEach(function (drop) {
+      if (drop.open) { drop.open = false; drop.querySelector('summary').focus(); }
     });
-  }
+    if (menu.classList.contains('is-open')) { closeDrawer(); toggle.focus(); }
+  });
 
   // Confirmation avant suppression
   document.addEventListener('submit', function (event) {

@@ -6,7 +6,7 @@ $networks = [
 ];
 ?>
 <?= admin_head('Clés d’API', 'Clés des réseaux sociaux. Le site ne s’en sert pas encore : ces champs sont facultatifs.') ?>
-<form class="a-form is-single" action="<?= base_url('admin/socials/update') ?>" method="post" autocomplete="off">
+<form class="a-form is-thirds" action="<?= base_url('admin/socials/update') ?>" method="post" autocomplete="off">
   <?= csrf_field() ?>
   <?php foreach ($networks as $network => $fields): ?>
   <section class="a-panel a-fields">

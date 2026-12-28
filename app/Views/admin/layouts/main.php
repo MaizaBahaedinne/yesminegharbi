@@ -1,6 +1,8 @@
 <?php
 $asset = static fn (string $path): string => base_url($path) . '?v=' . (is_file(FCPATH . $path) ? filemtime(FCPATH . $path) : 0);
 $path  = trim(uri_string(), '/');
+$adminName = (string) env('admin.name', 'Yesmine Gharbi');
+$initials  = mb_strtoupper(implode('', array_map(static fn ($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($adminName)), 0, 2))));
 $groups = [
     ''         => [['admin', 'Tableau de bord', 'home']],
     'Contenu'  => [
@@ -32,15 +34,43 @@ $groups = [
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= $asset('assets/css/admin.css') ?>">
   <link rel="icon" href="<?= base_url('assets/images/favicon.svg') ?>" type="image/svg+xml">
+  <script>try { if (localStorage.getItem('adminMenu') === 'off') document.documentElement.classList.add('menu-off'); } catch (e) {}</script>
   <script src="<?= $asset('assets/js/admin.js') ?>" defer></script>
 </head>
 <body>
 <a class="a-skip" href="#contenu">Aller au contenu</a>
 
-<div class="a-bar">
-  <button type="button" id="menuToggle" aria-expanded="false" aria-controls="menu" aria-label="Menu"><?= admin_icon('menu') ?></button>
-  <a href="<?= base_url('admin') ?>">Yesmine Gharbi</a>
-</div>
+<header class="a-bar">
+  <button type="button" class="a-icon-btn" id="menuToggle" aria-expanded="true" aria-controls="menu" aria-label="Afficher ou masquer le menu"><?= admin_icon('menu') ?></button>
+  <a class="a-bar-name" href="<?= base_url('admin') ?>">Yesmine Gharbi</a>
+
+  <details class="a-drop">
+    <summary class="a-icon-btn" aria-label="Notifications<?= $unread ? ', ' . (int) $unread . ' non lues' : '' ?>"><?= admin_icon('bell') ?><?php if ($unread): ?><b><?= $unread > 99 ? '99+' : (int) $unread ?></b><?php endif; ?></summary>
+    <div class="a-drop-panel is-wide">
+      <h2>Notifications</h2>
+      <?php if (empty($notifications)): ?>
+      <p class="a-none">Aucun nouveau message.</p>
+      <?php else: ?>
+      <ul class="a-feed">
+        <?php foreach ($notifications as $n): ?>
+        <li><a href="<?= base_url('admin/messages') ?>#message-<?= (int) $n['id'] ?>"><strong><?= esc($n['nom']) ?></strong><time><?= admin_date($n['created_at'], 'd/m') ?></time><span><?= esc(mb_strimwidth((string) $n['message'], 0, 80, '…')) ?></span></a></li>
+        <?php endforeach; ?>
+      </ul>
+      <?php endif; ?>
+      <a class="a-drop-all" href="<?= base_url('admin/messages') ?>">Voir tous les messages</a>
+    </div>
+  </details>
+
+  <details class="a-drop">
+    <summary class="a-user"><span class="a-avatar" aria-hidden="true"><?= esc($initials) ?></span><span class="a-user-name"><?= esc($adminName) ?></span></summary>
+    <div class="a-drop-panel">
+      <p class="a-drop-id"><strong><?= esc($adminName) ?></strong><?= esc(session()->get('admin_email') ?? '') ?></p>
+      <a href="<?= base_url('/') ?>" target="_blank" rel="noopener">Voir le site</a>
+      <a href="<?= base_url('admin/parametres') ?>">Réseaux et contact</a>
+      <a href="<?= base_url('admin/logout') ?>">Se déconnecter</a>
+    </div>
+  </details>
+</header>
 
 <aside class="a-side" id="menu">
   <a class="a-logo" href="<?= base_url('admin') ?>">Yesmine Gharbi <span>Administration</span></a>
@@ -54,11 +84,6 @@ $groups = [
     <?php endforeach; ?>
     <?php endforeach; ?>
   </nav>
-  <div class="a-side-foot">
-    <a href="<?= base_url('/') ?>" target="_blank" rel="noopener">Voir le site</a>
-    <a href="<?= base_url('admin/logout') ?>">Se déconnecter</a>
-    <small><?= esc(session()->get('admin_email') ?? '') ?></small>
-  </div>
 </aside>
 <div class="a-veil" id="menuVeil" hidden></div>
 

@@ -21,6 +21,7 @@ $paths = [
     'quote'     => '<path d="M10 7H5v6h5zM10 13c0 2.500-1.500 4-4 4.500M19 7h-5v6h5zM19 13c0 2.500-1.500 4-4 4.500"/>',
     'gear'      => '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     'link'      => '<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>',
+    'bell'      => '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>',
     'menu'      => '<path d="M4 7h16M4 12h16M4 17h16"/>',
 ];
 ?><span class="p-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><?= $paths[$name] ?? $paths['file'] ?></svg></span>

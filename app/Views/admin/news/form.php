@@ -70,7 +70,7 @@ $v = static fn (string $key, $default = '') => old($key, $a[$key] ?? $default, f
     button.setAttribute('aria-label', item[1]);
     button.innerHTML = '<svg viewBox="0 0 24 24"><path class="ql-stroke" d="' + item[2] + '"/></svg>';
   });
-  quill.clipboard.dangerouslyPasteHTML(field.value || '');
+  quill.setContents(quill.clipboard.convert({ html: field.value || '' }), 'silent');
   document.getElementById('newsForm').addEventListener('submit', function (event) {
     field.value = quill.root.innerHTML.trim();
     if (!quill.getText().trim()) {
