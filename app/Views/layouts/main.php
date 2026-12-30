@@ -8,6 +8,10 @@
     $vitrineVer  = is_file($vitrinePath) ? filemtime($vitrinePath) : time();
     $cssVer  = is_file($cssPath) ? filemtime($cssPath) : time();
     $jsVer   = is_file($jsPath) ? filemtime($jsPath) : time();
+    $motionCss = 'assets/css/motion.css?v=' . @filemtime(FCPATH . 'assets/css/motion.css');
+    $motionJs  = 'assets/js/motion.js?v=' . @filemtime(FCPATH . 'assets/js/motion.js');
+    // L'espace client (éditeur de CV, questionnaire) reste calme.
+    $siteMotion = service('uri')->getSegment(1) !== 'mon-compte';
   ?>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,10 +34,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=' . $cssVer) ?>">
   <link rel="stylesheet" href="<?= base_url('assets/css/vitrine.css?v=' . $vitrineVer) ?>">
+  <link rel="stylesheet" href="<?= base_url($motionCss) ?>">
   <link rel="icon" href="<?= base_url('assets/images/favicon.svg') ?>" type="image/svg+xml">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
-<body>
+<body<?= $siteMotion ? ' class="site-motion"' : '' ?>>
 
 <?= $this->include('partials/navbar') ?>
 
@@ -45,5 +50,7 @@
 
 <script>const BASE_URL = '<?= site_url('/') ?>';</script>
 <script src="<?= base_url('assets/js/app.js?v=' . $jsVer) ?>" defer></script>
+<?php if ($siteMotion): ?><script src="<?= base_url($motionJs) ?>" defer></script><?php endif; ?>
+
 </body>
 </html>

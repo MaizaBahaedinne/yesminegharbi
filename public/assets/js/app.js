@@ -5,30 +5,6 @@
 document.addEventListener('DOMContentLoaded', () => {
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduceMotion && 'IntersectionObserver' in window) {
-    document.documentElement.classList.add('motion-ready');
-    const revealTargets = document.querySelectorAll([
-      '.v-training', '.p-resource', '.partner-reel-slide'
-    ].join(','));
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
-
-    const revealIndexes = new WeakMap();
-    revealTargets.forEach((element) => {
-      const parent = element.parentElement;
-      const index = parent ? (revealIndexes.get(parent) || 0) : 0;
-      if (parent) revealIndexes.set(parent, index + 1);
-      element.style.setProperty('--reveal-delay', Math.min(index * 75, 375) + 'ms');
-      element.classList.add('reveal-on-scroll');
-      revealObserver.observe(element);
-    });
-  }
-
   /* ─── Tabs (home profiles, login / sign-up) ───────────────────── */
   const profileTabs = Array.from(document.querySelectorAll('.v-tab'));
   if (profileTabs.length) {
