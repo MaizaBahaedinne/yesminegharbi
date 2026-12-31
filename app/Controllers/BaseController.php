@@ -58,6 +58,9 @@ abstract class BaseController extends Controller
     {
         $data = array_merge($this->viewData, $data);
         $data['content'] = view($view, $data);
+        // Le pied de page affiche l'email et les réseaux sur toutes les pages.
+        $data['settings'] ??= (new \App\Models\SettingsModel())->getAll();
+
         return view('layouts/main', $data);
     }
 }

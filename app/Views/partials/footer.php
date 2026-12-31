@@ -1,21 +1,49 @@
-<footer>
-  <a href="<?= site_url('/') ?>" class="footer-logo">Yesmine <span>Gharbi</span></a>
-
-  <ul class="footer-links">
-    <li><a href="<?= site_url('formations') ?>"><?= esc(lang('Site.nav.training')) ?></a></li>
-    <li><a href="<?= site_url('ressources') ?>"><?= esc(lang('Site.nav.resources')) ?></a></li>
-    <li><a href="<?= site_url('cv-ats') ?>"><?= esc(lang('Site.nav.cv')) ?></a></li>
-    <li><a href="<?= site_url('profil-carriere') ?>"><?= esc(lang('Career.name')) ?></a></li>
-    <li><a href="<?= site_url('guides') ?>"><?= esc(lang('Site.nav.guides')) ?></a></li>
-    <li><a href="<?= site_url('actualites') ?>"><?= esc(lang('Site.nav.news')) ?></a></li>
-    <li><a href="<?= site_url('entreprises') ?>"><?= esc(lang('Site.nav.companies')) ?></a></li>
-    <li><a href="<?= site_url('a-propos') ?>"><?= esc(lang('Site.nav.about')) ?></a></li>
-    <li><a href="<?= site_url('contact') ?>"><?= esc(lang('Site.nav.contact')) ?></a></li>
-    <li><a href="<?= site_url('mentions-legales') ?>"><?= esc(lang('Site.footer.legal')) ?></a></li>
-    <li><a href="<?= site_url('confidentialite') ?>"><?= esc(lang('Site.footer.privacy')) ?></a></li>
-  </ul>
-
-  <span class="footer-copy">© <?= date('Y') ?> Yesmine Gharbi · yesminegharbi.com<br><span dir="ltr">Made with love by <a href="https://persomy.com" target="_blank" rel="noopener">Persomy.com</a></span></span>
+<?php
+$columns = [
+    [lang('Site.nav.tools'), ['cv-ats' => lang('Site.nav.cv'), 'profil-carriere' => lang('Career.name'), 'guides' => lang('Site.nav.guides')]],
+    [lang('Site.nav.learn'), ['ressources' => lang('Site.nav.resources'), 'formations' => lang('Site.nav.training'), 'actualites' => lang('Site.nav.news')]],
+    [lang('Site.nav.explore'), ['entreprises' => lang('Site.nav.companies'), 'a-propos' => lang('Site.nav.about'), 'contact' => lang('Site.nav.contact')]],
+];
+$footerEmail    = trim((string) ($settings['email'] ?? '')) ?: 'yesminegharbipro@gmail.com';
+$footerNetworks = array_filter(
+    ['instagram' => ['Instagram', 'instagram'], 'tiktok' => ['TikTok', 'tiktok'], 'linkedin' => ['LinkedIn', 'linkedin-in'], 'facebook' => ['Facebook', 'facebook-f']],
+    static fn (string $key): bool => ! empty($settings[$key . '_url']),
+    ARRAY_FILTER_USE_KEY
+);
+?>
+<footer class="site-footer">
+  <div class="v-in">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a href="<?= site_url('/') ?>" class="footer-name"><?= esc(lang('Site.home.about_title')) ?></a>
+        <p><?= esc(lang('Site.home.about_role')) ?></p>
+        <a href="mailto:<?= esc($footerEmail) ?>" class="footer-email" dir="ltr"><?= esc($footerEmail) ?></a>
+        <?php if ($footerNetworks): ?>
+        <ul class="footer-social">
+          <?php foreach ($footerNetworks as $key => [$label, $icon]): ?>
+          <li><a href="<?= esc($settings[$key . '_url']) ?>" target="_blank" rel="noopener" aria-label="<?= $label ?>"><i class="fa-brands fa-<?= $icon ?>" aria-hidden="true"></i></a></li>
+          <?php endforeach; ?>
+        </ul>
+        <?php endif; ?>
+      </div>
+      <?php foreach ($columns as $n => [$title, $links]): ?>
+      <nav class="footer-col" aria-labelledby="footer-<?= $n ?>">
+        <h2 id="footer-<?= $n ?>"><?= esc($title) ?></h2>
+        <ul>
+          <?php foreach ($links as $path => $label): ?>
+          <li><a href="<?= site_url($path) ?>"><?= esc($label) ?></a></li>
+          <?php endforeach; ?>
+        </ul>
+      </nav>
+      <?php endforeach; ?>
+    </div>
+    <div class="footer-end">
+      <span>© <?= date('Y') ?> <?= esc(lang('Site.home.about_title')) ?></span>
+      <a href="<?= site_url('mentions-legales') ?>"><?= esc(lang('Site.footer.legal')) ?></a>
+      <a href="<?= site_url('confidentialite') ?>"><?= esc(lang('Site.footer.privacy')) ?></a>
+      <span class="footer-credit" dir="ltr">Made with love by <a href="https://persomy.com" target="_blank" rel="noopener">Persomy.com</a></span>
+    </div>
+  </div>
 </footer>
 
 <!-- Modal téléchargement ressource gratuite -->
