@@ -33,7 +33,7 @@ class News extends BaseAdminController
         if (is_string($data)) {
             return redirect()->back()->withInput()->with('error', $data);
         }
-        $data['slug'] = $this->uniqueSlug($data['titre']);
+        $data['slug'] = $this->articleSlug($data['titre']);
         $data['published_at'] = $data['statut'] === 'publie' ? date('Y-m-d H:i:s') : null;
         $this->model->insert($data);
 
@@ -61,7 +61,7 @@ class News extends BaseAdminController
         if (is_string($data)) {
             return redirect()->back()->withInput()->with('error', $data);
         }
-        $data['slug'] = $this->uniqueSlug($data['titre'], $id);
+        $data['slug'] = $this->articleSlug($data['titre'], $id);
         $data['published_at'] = $data['statut'] === 'publie'
             ? ($article['published_at'] ?: date('Y-m-d H:i:s'))
             : null;
@@ -172,7 +172,7 @@ class News extends BaseAdminController
         }
     }
 
-    private function uniqueSlug(string $titre, ?int $exceptId = null): string
+    private function articleSlug(string $titre, ?int $exceptId = null): string
     {
         $base = url_title($titre, '-', true) ?: 'article';
         $slug = mb_substr($base, 0, 170);
