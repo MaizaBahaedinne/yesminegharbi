@@ -148,7 +148,7 @@ $reels = array_filter($partners ?? [], static fn (array $p): bool => ! empty($p[
       <?php foreach ($reels as $partner): ?>
       <article class="partner-reel-slide">
         <div class="partner-reel-frame">
-          <iframe src="<?= esc(\App\Models\PartnerModel::instagramEmbedUrl($partner['instagram_url'])) ?>" title="<?= esc($text['reel_with']) ?> <?= esc($partner['nom']) ?>" loading="lazy" allowtransparency="true" allowfullscreen></iframe>
+          <iframe src="<?= esc(\App\Models\PartnerModel::instagramEmbedUrl($partner['instagram_url'])) ?>" title="<?= esc($text['reel_with']) ?> <?= esc($partner['nom']) ?>" loading="lazy" scrolling="no" allowtransparency="true" allowfullscreen></iframe>
         </div>
         <div class="partner-reel-caption">
           <strong><?= esc($partner['nom']) ?></strong>

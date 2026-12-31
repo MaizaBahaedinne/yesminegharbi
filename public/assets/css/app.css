@@ -356,12 +356,13 @@ textarea.form-input { resize: vertical; min-height: 140px; line-height: 1.6; }
 .partners-controls{display:flex;gap:8px;flex-shrink:0}
 .partner-scroll{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--beige-dark);border-radius:50%;background:#fff;color:var(--noir);transition:background .18s ease,color .18s ease,border-color .18s ease}
 .partner-scroll:hover{background:var(--rouge);border-color:var(--rouge);color:#fff}
-.partners-carousel{max-width:1120px;margin:0 auto;display:flex;gap:16px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--beige-dark) transparent;padding:2px 2px 14px}
+[dir="rtl"] .partner-scroll i{transform:scaleX(-1)}
+.partners-carousel{display:flex;gap:16px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--beige-dark) transparent;padding:2px 0 14px}
 
 .partners-reel-track{gap:20px}
-.partner-reel-slide{flex:0 0 300px;min-width:0;scroll-snap-align:start}
-.partner-reel-frame{position:relative;width:100%;aspect-ratio:9/16;max-height:520px;overflow:hidden;border-radius:8px;background:#f2efeb}
-.partner-reel-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.partner-reel-slide{flex:0 0 270px;width:270px;scroll-snap-align:start}
+.partner-reel-frame{position:relative;width:270px;height:480px;overflow:hidden;border-radius:20px;background:#000}
+.partner-reel-frame iframe{position:absolute;top:-56px;left:-59px;width:389px;height:900px;max-width:none;border:0}
 .partner-reel-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;color:var(--noir);font-size:14px}
 .partner-reel-caption a{color:var(--rouge);font-size:18px}
 .partners-carousel:focus-visible{outline:2px solid var(--rouge);outline-offset:3px}
@@ -374,7 +375,6 @@ textarea.form-input { resize: vertical; min-height: 140px; line-height: 1.6; }
 
 
 
-  .partner-reel-slide{flex-basis:min(78vw,300px)}
   section { padding: 60px 5%; }
   .nav-burger { display: flex; }
 

@@ -30,21 +30,41 @@ document.addEventListener('DOMContentLoaded', () => {
     selectTab(profileTabs.find((tab) => tab.getAttribute('aria-selected') === 'true') || profileTabs[0], false);
   }
 
+  // Une seule vidéo à la fois. Instagram ne permet pas de mettre en pause depuis notre page :
+  // on repère le lecteur touché (il prend le focus) et on recharge le précédent, ce qui l'arrête.
+  const reelTrack = document.querySelector('.partners-reel-track');
+  if (reelTrack) {
+    let playing = null;
+    setInterval(() => {
+      const active = document.activeElement;
+      if (active === playing || active?.tagName !== 'IFRAME' || !reelTrack.contains(active)) return;
+      // Un nouvel élément plutôt qu'un changement de src : le bouton Retour du navigateur reste intact.
+      if (playing) playing.replaceWith(playing.cloneNode());
+      playing = active;
+    }, 200);
+  }
+
   document.querySelectorAll('[data-carousel]').forEach((track) => {
     const section = track.closest('.partners-section');
     if (!section) return;
 
+    // Avance d'un nombre entier de cartes, mesuré sur la page (largeur + espace). En arabe, la suite est à gauche.
+    const rtl = getComputedStyle(track).direction === 'rtl';
+    const scrollCards = (direction) => {
+      const [first, second] = track.children;
+      const step = second ? Math.abs(second.offsetLeft - first.offsetLeft) : track.clientWidth;
+      const count = Math.max(1, Math.floor(track.clientWidth / step));
+      track.scrollBy({ left: direction * step * count, behavior: reduceMotion ? 'auto' : 'smooth' });
+    };
+
     section.querySelectorAll('.partner-scroll').forEach((button) => {
-      button.addEventListener('click', () => {
-        const direction = button.dataset.scroll === 'next' ? 1 : -1;
-        track.scrollBy({ left: direction * Math.max(track.clientWidth * 0.8, 220), behavior: 'smooth' });
-      });
+      button.addEventListener('click', () => scrollCards((button.dataset.scroll === 'next') === rtl ? -1 : 1));
     });
 
     track.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       event.preventDefault();
-      track.scrollBy({ left: (event.key === 'ArrowRight' ? 1 : -1) * Math.max(track.clientWidth * 0.8, 220), behavior: 'smooth' });
+      scrollCards(event.key === 'ArrowRight' ? 1 : -1);
     });
 
     if (track.dataset.autoplay !== 'true' || reduceMotion || !('IntersectionObserver' in window)) return;
