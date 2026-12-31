@@ -10,6 +10,7 @@ return [
     'landing_open'  => 'Open my Career Profile',
     'menu_cv'       => 'Create a CV and test it against a job',
     'menu_career'   => 'Find your achievements and adapt your CV',
+    'menu_guides'   => 'Methods and ready-to-copy prompts',
     'home_title'    => 'What should go <em>on your CV</em>?',
     'home_link'     => 'Discover the Career Profile',
     'landing_steps' => [

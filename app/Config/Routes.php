@@ -23,6 +23,8 @@ $routes->get('/formations',              'Formations::index',               ['as
 $routes->get('/formations/(:segment)',   'Formations::detail/$1',           ['as' => 'formation-detail']);
 $routes->get('/actualites',               'News::index',                      ['as' => 'news']);
 $routes->get('/actualites/(:segment)',    'News::detail/$1',                  ['as' => 'news-detail']);
+$routes->get('/guides',                   'Guides::index',                    ['as' => 'guides']);
+$routes->get('/guides/(:segment)',        'Guides::detail/$1',                ['as' => 'guide-detail']);
 $routes->get('/recherche',                 'Search::index',                     ['as' => 'search']);
 $routes->get('/ressources',              'Ressources::index',               ['as' => 'ressources']);
 $routes->get('/ressources-gratuites',    'Ressources::gratuites',           ['as' => 'ressources-gratuites']);
@@ -138,6 +140,12 @@ $routes->group('admin', ['filter' => 'adminauth', 'namespace' => 'App\Controller
     $routes->post('ressources/(:num)/delete','Ressources::delete/$1',       ['as' => 'admin-ressource-delete']);
 
     // Articles
+    $routes->get('guides',                'Guides::index',                    ['as' => 'admin-guides']);
+    $routes->get('guides/new',            'Guides::create',                   ['as' => 'admin-guides-new']);
+    $routes->post('guides/store',         'Guides::store',                    ['as' => 'admin-guides-store']);
+    $routes->get('guides/(:num)/edit',    'Guides::edit/$1',                  ['as' => 'admin-guides-edit']);
+    $routes->post('guides/(:num)/update', 'Guides::update/$1',                ['as' => 'admin-guides-update']);
+    $routes->post('guides/(:num)/delete', 'Guides::delete/$1',                ['as' => 'admin-guides-delete']);
     $routes->get('news',                  'News::index',                      ['as' => 'admin-news']);
     $routes->get('news/new',              'News::create',                     ['as' => 'admin-news-new']);
     $routes->post('news/store',           'News::store',                      ['as' => 'admin-news-store']);

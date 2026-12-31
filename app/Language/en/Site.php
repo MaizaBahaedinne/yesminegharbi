@@ -4,6 +4,7 @@ return [
     'tagline' => 'COACHING · RECRUITMENT & CAREER',
     'footer' => ['legal' => 'Legal notice'],
     'nav' => [
+        'guides' => 'Practical guides',
         'career' => 'Career Profile', 'about' => 'About', 'tools' => 'Tools', 'cv' => 'ATS CV', 'training' => 'Training',
         'resources' => 'Resources', 'companies' => 'For companies', 'news' => 'Articles',
         'search' => 'Search', 'search_action' => 'Search', 'contact' => 'Contact me',

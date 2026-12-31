@@ -19,6 +19,7 @@ $navLinks = [
   ['ressources',  'resources', ['ressources', 'ressources-gratuites', 'ressources-premium']],
   ['cv-ats',      'cv',        ['cv-ats'], 'tool'],
   ['profil-carriere', 'career', ['profil-carriere'], 'tool'],
+  ['guides',      'guides',    ['guides'], 'tool'],
   ['entreprises', 'companies', ['entreprises']],
   ['actualites',  'news',      ['actualites']],
   ['a-propos',    'about',     ['a-propos']],

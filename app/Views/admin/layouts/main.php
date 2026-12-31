@@ -10,6 +10,7 @@ $groups = [
     'Contenu'  => [
         ['admin/formations', 'Formations', 'cap'],
         ['admin/ressources', 'Ressources', 'file'],
+        ['admin/guides', 'Guides', 'route'],
         ['admin/news', 'Actualités', 'book'],
         ['admin/partners', 'Partenaires', 'building'],
         ['admin/testimonials', 'Témoignages', 'quote'],

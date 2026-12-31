@@ -12,6 +12,7 @@ return [
     'landing_open'  => 'Ouvrir mon Profil Carrière',
     'menu_cv'       => 'Créer un CV et le tester face à une offre',
     'menu_career'   => 'Retrouver vos réussites et adapter votre CV',
+    'menu_guides'   => 'Des méthodes et des prompts prêts à copier',
     'home_title'    => 'Que mettre <em>sur votre CV</em> ?',
     'home_link'     => 'Découvrir le Profil Carrière',
     'landing_steps' => [

@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\FormationModel;
+use App\Models\GuideModel;
 use App\Models\NewsArticleModel;
 use App\Models\RessourceModel;
 
@@ -12,7 +13,7 @@ class Search extends BaseController
     {
         $query = trim(strip_tags((string) $this->request->getGet('q')));
         $query = mb_substr($query, 0, 100);
-        $results = ['formations' => [], 'ressources' => [], 'articles' => []];
+        $results = ['formations' => [], 'guides' => [], 'ressources' => [], 'articles' => []];
 
         if (mb_strlen($query) >= 2) {
             $formations = new FormationModel();
@@ -25,6 +26,16 @@ class Search extends BaseController
                 ->groupEnd()
                 ->where('statut !=', 'archive')
                 ->orderBy('sort_order', 'ASC')
+                ->findAll(8);
+
+            $results['guides'] = (new GuideModel())
+                ->where('statut', 'publie')
+                ->groupStart()
+                    ->like('titre', $query)
+                    ->orLike('resume', $query)
+                    ->orLike('contenu', $query)
+                ->groupEnd()
+                ->orderBy('ordre', 'ASC')
                 ->findAll(8);
 
             $ressources = new RessourceModel();
@@ -53,7 +64,7 @@ class Search extends BaseController
 
         return $this->render('pages/search', [
             'page_title'       => ($query !== '' ? 'Recherche : ' . $query . ' — ' : '') . 'Yesmine Gharbi',
-            'page_description' => 'Recherchez des formations, ressources et articles sur le site Yesmine Gharbi.',
+            'page_description' => 'Recherchez des formations, guides, ressources et articles sur le site Yesmine Gharbi.',
             'query'             => $query,
             'results'           => $results,
             'hasSearched'       => $query !== '',

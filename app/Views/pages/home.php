@@ -108,6 +108,20 @@ $profiles['recruiters']['links'][] = [site_url('actualites'), lang('Site.vitrine
   </div>
 </section>
 
+<section class="v-section" id="guides">
+  <div class="v-in">
+    <div class="v-head">
+      <h2><?= lang('Guides.heading') ?></h2>
+      <a href="<?= site_url('guides') ?>"><?= esc(lang('Guides.home_link')) ?></a>
+    </div>
+    <ul class="g-home">
+      <?php foreach (\App\Models\GuideModel::PARCOURS as $key => $icon): ?>
+      <li><a href="<?= site_url('guides') . '#' . $key ?>"><?= view('partials/icon', ['name' => $icon]) ?><?= esc(lang('Guides.' . $key)) ?></a></li>
+      <?php endforeach; ?>
+    </ul>
+  </div>
+</section>
+
 <?php if ($formations !== []): ?>
 <section class="v-section" id="formations">
   <div class="v-in">

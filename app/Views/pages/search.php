@@ -2,6 +2,7 @@
 $total  = array_sum(array_map('count', $results));
 $groups = [
     'formations' => ['Formations', static fn (array $i): string => site_url('formations/' . $i['slug']), 'description_courte'],
+    'guides'     => ['Guides pratiques', static fn (array $i): string => site_url('guides/' . $i['slug']), 'resume'],
     'ressources' => ['Ressources', static fn (array $i): string => site_url('ressources/' . $i['slug']), 'description_courte'],
     'articles'   => ['Actualités', static fn (array $i): string => site_url('actualites/' . \App\Models\NewsArticleModel::routeSlug($i['slug'])), 'extrait'],
 ];
@@ -19,7 +20,7 @@ $groups = [
 <section class="v-section">
   <div class="v-in">
     <?php if (! $hasSearched || mb_strlen($query) < 2): ?>
-    <p>Saisissez au moins deux caractères pour trouver une formation, une ressource ou un article.</p>
+    <p>Saisissez au moins deux caractères pour trouver une formation, un guide, une ressource ou un article.</p>
     <?php elseif ($total === 0): ?>
     <div class="p-empty">
       <h2>Aucun résultat pour « <?= esc($query) ?> »</h2>
