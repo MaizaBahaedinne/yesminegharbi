@@ -54,6 +54,7 @@ $sujets = [
       </div>
       <div id="contactMsg" role="status"></div>
       <button type="submit" class="btn-primary p-wide">Envoyer le message</button>
+      <p class="p-note"><a href="<?= site_url('confidentialite') ?>"><?= esc(lang('Site.footer.privacy')) ?></a></p>
     </form>
   </div>
 </section>

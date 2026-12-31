@@ -16,7 +16,7 @@ class News extends BaseController
 
     public function index(): string
     {
-        $articles = $this->model->published();
+        $articles = array_map([NewsArticleModel::class, 'forDisplay'], $this->model->published());
         $locale = $this->viewData['siteLocale'] ?? 'fr';
 
         return $this->render('pages/news/index', [
@@ -37,6 +37,8 @@ class News extends BaseController
         if ($slug !== $canonicalSlug) {
             return redirect()->to(site_url('actualites/' . $canonicalSlug), 301);
         }
+
+        $article = NewsArticleModel::forDisplay($article);
 
         return $this->render('pages/news/detail', [
             'page_title'       => $article['titre'] . ' — Actualités · Yesmine Gharbi',

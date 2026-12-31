@@ -29,6 +29,7 @@ class Parametres extends BaseAdminController
             'linkedin_url', 'linkedin_followers',
             'facebook_url', 'facebook_followers',
             'email',
+            ...array_map(static fn (string $key): string => 'legal_' . $key, array_keys(SettingsModel::LEGAL)),
         ];
 
         $data = [];

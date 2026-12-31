@@ -4,6 +4,7 @@ namespace App\Controllers\Api;
 
 use App\Controllers\BaseController;
 use App\Models\NewsletterModel;
+use App\Models\UserModel;
 use CodeIgniter\HTTP\ResponseInterface;
 
 class Newsletter extends BaseController
@@ -12,7 +13,7 @@ class Newsletter extends BaseController
     {
         $rules = [
             'email'  => 'required|valid_email|max_length[255]',
-            'prenom' => 'permit_empty|alpha_space|max_length[80]',
+            'prenom' => 'permit_empty|' . UserModel::NAME_RULE,
         ];
 
         if (! $this->validate($rules)) {

@@ -5,6 +5,7 @@ $text = $isArabic ? [
   'all_trainings' => 'جميع <em>التدريبات</em>', 'intro' => 'تدريبات فيديو عملية مبنية على خبرة واقعية في مجال التوظيف.',
   'level' => 'المستوى', 'theme' => 'الموضوع', 'all' => 'الكل', 'junior' => 'مبتدئ', 'experienced' => 'ذو خبرة',
   'cv' => 'السيرة الذاتية', 'interview' => 'المقابلة', 'recruitment' => 'التوظيف', 'branding' => 'العلامة الشخصية',
+  'none' => 'التدريبات الأولى قريباً', 'none_text' => 'في انتظار ذلك، الأدلة العملية وأدوات السيرة الذاتية متاحة مجاناً.',
   'empty' => 'لا توجد تدريبات تطابق عوامل التصفية.', 'show_all' => 'عرض جميع التدريبات',
   'available' => 'متاح', 'soon' => 'قريباً', 'popular' => 'الأكثر رواجاً', 'all_levels' => 'جميع المستويات',
   'modules' => 'وحدات', 'coming' => 'قريباً', 'notify' => 'أعلمني', 'access' => 'ابدأ الآن',
@@ -15,6 +16,7 @@ $text = $isArabic ? [
   'all_trainings' => 'Toutes les <em>formations</em>', 'intro' => "Des formations vidéo pratiques, conçues à partir de l'expérience réelle du recrutement.",
   'level' => 'Niveau', 'theme' => 'Thème', 'all' => 'Tous', 'junior' => 'Junior', 'experienced' => 'Expérimenté',
   'cv' => 'CV', 'interview' => 'Entretien', 'recruitment' => 'Recrutement', 'branding' => 'Personal Branding',
+  'none' => 'Les premières formations arrivent bientôt', 'none_text' => 'En attendant, les guides pratiques et les outils CV sont déjà disponibles, gratuitement.',
   'empty' => 'Aucune formation ne correspond à vos filtres.', 'show_all' => 'Voir toutes les formations',
   'available' => 'Disponible', 'soon' => 'Bientôt', 'popular' => 'Populaire', 'all_levels' => 'Tous niveaux',
   'modules' => 'modules', 'coming' => 'À venir', 'notify' => 'Notifier', 'access' => 'Accéder',
@@ -27,7 +29,8 @@ if ($isEnglish) {
     'all_trainings' => 'All <em>training</em>', 'intro' => 'Practical video training built on real-world recruitment experience.',
     'level' => 'Level', 'theme' => 'Topic', 'all' => 'All', 'junior' => 'Junior', 'experienced' => 'Experienced',
     'cv' => 'CV', 'interview' => 'Interview', 'recruitment' => 'Recruitment', 'branding' => 'Personal branding',
-    'empty' => 'No training matches your filters.', 'show_all' => 'View all training',
+    'none' => 'The first training courses are coming soon', 'none_text' => 'In the meantime, the practical guides and CV tools are already available for free.',
+  'empty' => 'No training matches your filters.', 'show_all' => 'View all training',
     'available' => 'Available', 'soon' => 'Coming soon', 'popular' => 'Popular', 'all_levels' => 'All levels',
     'modules' => 'modules', 'coming' => 'Coming soon', 'notify' => 'Notify me', 'access' => 'Access',
     'notifications' => 'Notifications', 'notify_title' => 'Be notified when we launch',
@@ -44,6 +47,7 @@ $filterUrl = static fn (string $key, string $value): string => '?' . http_build_
   <div class="v-in">
     <h1><?= $text['all_trainings'] ?></h1>
     <p class="v-lead"><?= esc($text['intro']) ?></p>
+    <?php if (! $catalogueEmpty): ?>
     <div class="p-filters">
       <?php foreach (['niveau' => [$text['level'], $levels], 'theme' => [$text['theme'], $themes]] as $key => [$label, $options]): ?>
       <nav class="p-filter" aria-label="<?= esc($label) ?>">
@@ -54,12 +58,22 @@ $filterUrl = static fn (string $key, string $value): string => '?' . http_build_
       </nav>
       <?php endforeach; ?>
     </div>
+    <?php endif; ?>
   </div>
 </section>
 
 <section class="v-section">
   <div class="v-in">
-    <?php if (empty($formations)): ?>
+    <?php if ($catalogueEmpty): ?>
+    <div class="p-empty">
+      <h2><?= esc($text['none']) ?></h2>
+      <p><?= esc($text['none_text']) ?></p>
+      <div class="p-buttons">
+        <a href="<?= site_url('guides') ?>" class="btn-primary"><?= esc(lang('Guides.home_link')) ?></a>
+        <a href="<?= site_url('cv-ats') ?>" class="btn-secondary"><?= esc(lang('Site.vitrine.cv_link')) ?></a>
+      </div>
+    </div>
+    <?php elseif (empty($formations)): ?>
     <div class="p-empty">
       <h2><?= esc($text['empty']) ?></h2>
       <a href="<?= site_url('formations') ?>" class="btn-primary"><?= esc($text['show_all']) ?></a>

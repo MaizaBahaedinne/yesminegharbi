@@ -17,10 +17,8 @@ class Download extends BaseController
     {
         $rules = [
             'email'            => 'required|valid_email|max_length[255]',
-            'prenom'           => 'required|alpha_space|max_length[80]',
-            'nom'              => 'required|alpha_space|max_length[80]',
-            'date_naissance'   => 'required|valid_date',
-            'situation_actuelle' => "required|in_list[Etudiant(e),Salarie,Chef d'entreprise,Freelance,A la recherche d'une nouvelle opportunite,Recruteur]",
+            'prenom'           => 'required|' . UserModel::NAME_RULE,
+            'nom'              => 'required|' . UserModel::NAME_RULE,
             'resource_id'      => 'required|integer',
         ];
 
@@ -41,11 +39,6 @@ class Download extends BaseController
         $email = strtolower(trim($this->request->getPost('email')));
         $prenom = trim($this->request->getPost('prenom'));
         $nom = trim($this->request->getPost('nom'));
-        $dateNaissance = trim($this->request->getPost('date_naissance'));
-        $situationActuelle = trim((string) $this->request->getPost('situation_actuelle'));
-
-        $db = \Config\Database::connect();
-        $hasSituationColumn = $db->fieldExists('situation_actuelle', 'users');
 
         $userModel = new UserModel();
         $user = $userModel->findByEmail($email);
@@ -60,17 +53,12 @@ class Download extends BaseController
             $insertData = [
                 'prenom' => $prenom,
                 'nom' => $nom,
-                'date_naissance' => $dateNaissance,
                 'email' => $email,
                 'activation_token' => bin2hex(random_bytes(16)),
                 'activation_code' => $activationCode,
                 'activation_code_expires_at' => $activationExpiresAt,
                 'is_active' => 0,
             ];
-
-            if ($hasSituationColumn) {
-                $insertData['situation_actuelle'] = $situationActuelle;
-            }
 
             $userId = $userModel->insert($insertData, true);
             $user = $userModel->find($userId);
@@ -86,16 +74,11 @@ class Download extends BaseController
             $updateData = [
                 'prenom' => $prenom,
                 'nom' => $nom,
-                'date_naissance' => $dateNaissance,
                 'activation_token' => $user['activation_token'] ?? bin2hex(random_bytes(16)),
                 'activation_code' => $activationCode,
                 'activation_code_expires_at' => $activationExpiresAt,
                 'is_active' => 0,
             ];
-
-            if ($hasSituationColumn) {
-                $updateData['situation_actuelle'] = $situationActuelle;
-            }
 
             $userModel->update($user['id'], $updateData);
             $user = $userModel->find($user['id']);
@@ -104,7 +87,8 @@ class Download extends BaseController
         $emailSent = $this->sendActivationCodeEmail($email, $activationCode);
 
         $nlModel = new NewsletterModel();
-        if (! $nlModel->isSubscribed($email)) {
+        // La newsletter demande un accord explicite.
+        if ($this->request->getPost('newsletter') === '1' && ! $nlModel->isSubscribed($email)) {
             $nlModel->insert([
                 'email'  => $email,
                 'prenom' => $prenom,

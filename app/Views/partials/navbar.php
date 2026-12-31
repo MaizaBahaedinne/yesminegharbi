@@ -14,35 +14,39 @@ $isArabic = ($siteLocale ?? 'fr') === 'ar';
 $brandHomeLabel = $isArabic ? 'ياسمين الغربي، الصفحة الرئيسية' : 'Yesmine Gharbi, accueil';
 $languages = ['fr' => 'Français', 'en' => 'English', 'ar' => 'العربية'];
 $currentLocale = isset($languages[$siteLocale ?? '']) ? $siteLocale : 'fr';
-$navLinks = [
-  ['formations',  'training',  ['formations']],
-  ['ressources',  'resources', ['ressources', 'ressources-gratuites', 'ressources-premium']],
-  ['cv-ats',      'cv',        ['cv-ats'], 'tool'],
-  ['profil-carriere', 'career', ['profil-carriere'], 'tool'],
-  ['guides',      'guides',    ['guides'], 'tool'],
-  ['entreprises', 'companies', ['entreprises']],
-  ['actualites',  'news',      ['actualites']],
-  ['a-propos',    'about',     ['a-propos']],
+// Un groupe a des liens ; une entrée simple mène à une page. [chemin, libellé, segments d'URL, description]
+$menu = [
+  ['label' => lang('Site.nav.tools'), 'links' => [
+    ['cv-ats', lang('Site.nav.cv'), ['cv-ats'], lang('Career.menu_cv')],
+    ['profil-carriere', lang('Site.nav.career'), ['profil-carriere'], lang('Career.menu_career')],
+    ['guides', lang('Site.nav.guides'), ['guides'], lang('Career.menu_guides')],
+  ]],
+  ['label' => lang('Site.nav.learn'), 'links' => [
+    ['ressources', lang('Site.nav.resources'), ['ressources', 'ressources-gratuites', 'ressources-premium'], lang('Site.nav.about_resources')],
+    ['formations', lang('Site.nav.training'), ['formations'], lang('Site.nav.about_training')],
+    ['actualites', lang('Site.nav.news'), ['actualites'], lang('Site.nav.about_news')],
+  ]],
+  ['entreprises', lang('Site.nav.companies'), ['entreprises']],
+  ['a-propos', lang('Site.nav.about'), ['a-propos']],
 ];
-$tools = array_filter($navLinks, static fn (array $link): bool => isset($link[3]));
-$onTool = in_array($seg, array_column($tools, 0), true);
 ?>
 <nav class="topbar" aria-label="Navigation principale">
   <a href="<?= site_url('/') ?>" class="nav-logo" aria-label="<?= esc($brandHomeLabel) ?>"><span class="nav-brand-name"><?= esc($isArabic ? 'ياسمين' : 'Yesmine') ?> <span><?= esc($isArabic ? 'الغربي' : 'Gharbi') ?></span></span></a>
 
   <ul class="topbar-links">
-    <?php foreach ($navLinks as $i => [$path, $label, $segments]): ?>
-    <?php if (isset($navLinks[$i][3])): if ($i !== array_key_first($tools)) { continue; } ?>
+    <?php foreach ($menu as $item): ?>
+    <?php if (isset($item['links'])): ?>
     <li><details class="topbar-drop topbar-tools" data-dropdown>
-      <summary<?= $onTool ? ' class="active"' : '' ?>><?= esc(lang('Site.nav.tools')) ?> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+      <summary<?= in_array($seg, array_merge(...array_column($item['links'], 2)), true) ? ' class="active"' : '' ?>><?= esc($item['label']) ?> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
       <ul class="topbar-panel">
-        <?php foreach ($tools as [$toolPath, $toolLabel]): ?>
-        <li><a href="<?= site_url($toolPath) ?>"<?= $seg === $toolPath ? ' aria-current="page"' : '' ?>><strong><?= esc(lang('Site.nav.' . $toolLabel)) ?></strong><span><?= esc(lang('Career.menu_' . $toolLabel)) ?></span></a></li>
+        <?php foreach ($item['links'] as [$path, $label, $segments, $about]): ?>
+        <li><a href="<?= site_url($path) ?>"<?= in_array($seg, $segments, true) ? ' aria-current="page"' : '' ?>><strong><?= esc($label) ?></strong><span><?= esc($about) ?></span></a></li>
         <?php endforeach; ?>
       </ul>
     </details></li>
-    <?php continue; endif; ?>
-    <li><a href="<?= site_url($path) ?>"<?= in_array($seg, $segments, true) ? ' class="active" aria-current="page"' : '' ?>><?= esc(lang('Site.nav.' . $label)) ?></a></li>
+    <?php else: [$path, $label, $segments] = $item; ?>
+    <li><a href="<?= site_url($path) ?>"<?= in_array($seg, $segments, true) ? ' class="active" aria-current="page"' : '' ?>><?= esc($label) ?></a></li>
+    <?php endif; ?>
     <?php endforeach; ?>
   </ul>
 
@@ -97,15 +101,17 @@ $onTool = in_array($seg, array_column($tools, 0), true);
       <a href="<?= site_url('/') ?>" class="nav-logo" aria-label="<?= esc($brandHomeLabel) ?>"><span class="nav-brand-name"><?= esc($isArabic ? 'ياسمين' : 'Yesmine') ?> <span><?= esc($isArabic ? 'الغربي' : 'Gharbi') ?></span></span></a>
       <button type="button" class="nav-mobile-close" data-close-mobile aria-label="<?= esc(lang('Site.nav.close')) ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
-    <span class="nav-mobile-label"><?= esc(lang('Site.nav.explore')) ?></span>
     <form action="<?= site_url('recherche') ?>" method="get" class="nav-mobile-search" role="search">
       <label class="sr-only" for="mobile-search"><?= esc(lang('Site.nav.search_site')) ?></label>
       <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
       <input id="mobile-search" type="search" name="q" placeholder="<?= esc(lang('Site.nav.search')) ?>" minlength="2" maxlength="100" required>
       <button type="submit" aria-label="<?= esc(lang('Site.nav.search_action')) ?>"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
     </form>
-    <?php foreach ($navLinks as [$path, $label, $segments]): ?>
-    <a href="<?= site_url($path) ?>"<?= in_array($seg, $segments, true) ? ' class="active" aria-current="page"' : '' ?>><?= esc(lang('Site.nav.' . $label)) ?></a>
+    <?php foreach ($menu as $item): ?>
+    <?php if (isset($item['links'])): ?><span class="nav-mobile-group"><?= esc($item['label']) ?></span><?php endif; ?>
+    <?php foreach ($item['links'] ?? [$item] as $link): [$path, $label, $segments] = $link; ?>
+    <a href="<?= site_url($path) ?>" class="<?= isset($item['links']) ? 'is-in-group' : '' ?><?= in_array($seg, $segments, true) ? ' active" aria-current="page' : '' ?>"><?= esc($label) ?></a>
+    <?php endforeach; ?>
     <?php endforeach; ?>
     <div class="nav-mobile-actions">
       <a href="<?= site_url('contact') ?>" class="nav-cta"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i> <?= esc(lang('Site.nav.contact')) ?></a>

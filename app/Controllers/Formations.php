@@ -23,6 +23,7 @@ class Formations extends BaseController
             'page_title'       => $locale === 'ar' ? 'التدريبات — ياسمين الغربي' : ($locale === 'en' ? 'Training — Yesmine Gharbi' : 'Formations — Yesmine Gharbi'),
             'page_description' => $locale === 'ar' ? 'تدريبات عملية في التوظيف والسيرة الذاتية والمقابلات وبناء العلامة الشخصية.' : ($locale === 'en' ? 'Practical training in recruitment, CVs, interviews, and personal branding.' : 'Catalogue des formations en recrutement, CV, entretien et personal branding.'),
             'formations'       => $this->model->getFiltered($niveau, $theme),
+            'catalogueEmpty'   => $this->model->getAll(1) === [],
             'active_niveau'    => $niveau ?? 'tous',
             'active_theme'     => $theme  ?? 'tous',
         ];

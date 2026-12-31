@@ -11,7 +11,8 @@
     <li><a href="<?= site_url('entreprises') ?>"><?= esc(lang('Site.nav.companies')) ?></a></li>
     <li><a href="<?= site_url('a-propos') ?>"><?= esc(lang('Site.nav.about')) ?></a></li>
     <li><a href="<?= site_url('contact') ?>"><?= esc(lang('Site.nav.contact')) ?></a></li>
-    <li><a href="#"><?= esc(lang('Site.footer.legal')) ?></a></li>
+    <li><a href="<?= site_url('mentions-legales') ?>"><?= esc(lang('Site.footer.legal')) ?></a></li>
+    <li><a href="<?= site_url('confidentialite') ?>"><?= esc(lang('Site.footer.privacy')) ?></a></li>
   </ul>
 
   <span class="footer-copy">© <?= date('Y') ?> Yesmine Gharbi · yesminegharbi.com<br><span dir="ltr">Made with love by <a href="https://persomy.com" target="_blank" rel="noopener">Persomy.com</a></span></span>
@@ -67,29 +68,14 @@
         <input type="text" id="dl_nom" name="nom" class="form-input" placeholder="Votre nom" required>
       </div>
       <div class="form-group">
-        <label for="dl_date_naissance">Date de naissance</label>
-        <input type="date" id="dl_date_naissance" name="date_naissance" class="form-input" required>
-      </div>
-      <div class="form-group">
-        <label for="dl_situation_actuelle">Situation actuelle</label>
-        <select id="dl_situation_actuelle" name="situation_actuelle" class="form-input" required>
-          <option value="" selected disabled>Choisissez votre situation</option>
-          <option value="Etudiant(e)">Étudiant(e)</option>
-          <option value="Salarie">Salarié(e)</option>
-          <option value="Chef d'entreprise">Chef d'entreprise</option>
-          <option value="Freelance">Freelance</option>
-          <option value="A la recherche d'une nouvelle opportunite">À la recherche d’une nouvelle opportunité</option>
-          <option value="Recruteur">Recruteur</option>
-        </select>
-      </div>
-      <div class="form-group">
         <label for="dl_email">Email</label>
         <input type="email" id="dl_email" name="email" class="form-input" placeholder="votre@email.com" required>
       </div>
+      <label style="display:flex;gap:10px;align-items:flex-start;margin-bottom:14px;font-size:15px"><input type="checkbox" name="newsletter" value="1" style="margin-top:4px"> <span>Recevoir aussi les conseils de Yesmine par email (facultatif)</span></label>
       <div id="downloadMsg"></div>
       <button type="submit" class="btn-primary" style="width:100%;justify-content:center">Créer mon accès</button>
       <button type="button" id="backToChoiceFromRegister" class="btn-secondary" style="width:100%;justify-content:center;margin-top:.6rem">Retour</button>
-      <p style="font-size:12px;color:var(--gris);margin-top:10px;text-align:center">Un lien d’activation vous sera envoyé pour accéder à la ressource.</p>
+      <p style="font-size:12px;color:var(--gris);margin-top:10px;text-align:center">Un code de vérification vous sera envoyé par email. <a href="<?= site_url('confidentialite') ?>" style="text-decoration:underline"><?= esc(lang('Site.footer.privacy')) ?></a></p>
     </form>
   </div>
 </div>

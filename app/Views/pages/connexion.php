@@ -7,7 +7,6 @@
     <div class="p-form-card">
       <?php
       $activeTab = ($activeTab ?? 'login') === 'register' ? 'register' : 'login';
-      $situations = ['Etudiant(e)' => 'Étudiant(e)', 'Salarie' => 'Salarié(e)', "Chef d'entreprise" => 'Chef d’entreprise', 'Freelance' => 'Freelance', "A la recherche d'une nouvelle opportunite" => 'À la recherche d’une nouvelle opportunité', 'Recruteur' => 'Recruteur'];
       ?>
       <noscript><style>.v-panel[hidden]{display:block}</style></noscript>
       <div class="p-switch" role="tablist" aria-label="Connexion ou inscription">
@@ -47,24 +46,11 @@
             </div>
           </div>
           <div class="form-group">
-            <label for="date_naissance">Date de naissance</label>
-            <input type="date" id="date_naissance" name="date_naissance" class="form-input" required autocomplete="bday" value="<?= esc(old('date_naissance')) ?>">
-          </div>
-          <div class="form-group">
-            <label for="situation_actuelle">Situation actuelle</label>
-            <select id="situation_actuelle" name="situation_actuelle" class="form-input" required>
-              <option value="">Choisissez votre situation</option>
-              <?php foreach ($situations as $value => $label): ?>
-              <option value="<?= esc($value) ?>"<?= (string) old('situation_actuelle') === $value ? ' selected' : '' ?>><?= esc($label) ?></option>
-              <?php endforeach; ?>
-            </select>
-          </div>
-          <div class="form-group">
             <label for="register_email">Email</label>
             <input type="email" id="register_email" name="email" class="form-input" required autocomplete="email" placeholder="votre@email.com" value="<?= esc(old('email')) ?>">
           </div>
           <button type="submit" class="btn-primary p-wide">Recevoir mon code</button>
-          <p class="p-note">Un code de vérification à 6 chiffres vous sera envoyé par email.</p>
+          <p class="p-note">Un code de vérification à 6 chiffres vous sera envoyé par email. <a href="<?= site_url('confidentialite') ?>"><?= esc(lang('Site.footer.privacy')) ?></a></p>
         </form>
       </div>
     </div>

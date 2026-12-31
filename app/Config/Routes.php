@@ -38,6 +38,8 @@ $routes->get('/ressources/download/(:segment)', 'Ressources::download/$1', ['as'
 $routes->get('/ressources/(:segment)',   'Ressources::detail/$1',           ['as' => 'ressource-detail']);
 $routes->get('/a-propos',                'Pages::apropos',                  ['as' => 'apropos']);
 $routes->get('/entreprises',             'Pages::entreprises',              ['as' => 'entreprises']);
+$routes->get('/mentions-legales',        'Pages::legal/notice',             ['as' => 'legal']);
+$routes->get('/confidentialite',         'Pages::legal/privacy',            ['as' => 'privacy']);
 $routes->get('/contact',                 'Pages::contact',                  ['as' => 'contact']);
 $routes->get('/confirmation',            'Pages::confirmation',             ['as' => 'confirmation']);
 $routes->get('/activation/(:num)/(:segment)', 'Activation::activate/$1/$2', ['as' => 'activation']);

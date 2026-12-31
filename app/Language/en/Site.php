@@ -2,8 +2,9 @@
 
 return [
     'tagline' => 'COACHING · RECRUITMENT & CAREER',
-    'footer' => ['legal' => 'Legal notice'],
+    'footer' => ['legal' => 'Legal notice', 'privacy' => 'Privacy policy'],
     'nav' => [
+        'learn' => 'Learn', 'about_training' => 'Video training', 'about_resources' => 'Guides, templates and methods', 'about_news' => 'Articles and advice',
         'guides' => 'Practical guides',
         'career' => 'Career Profile', 'about' => 'About', 'tools' => 'Tools', 'cv' => 'ATS CV', 'training' => 'Training',
         'resources' => 'Resources', 'companies' => 'For companies', 'news' => 'Articles',
@@ -15,14 +16,16 @@ return [
         'open_menu' => 'Open menu', 'account' => 'My account',
     ],
     'vitrine' => [
-        'question' => 'What do you want to <em>move forward</em> today?',
-        'lead' => 'Practical advice, not just manuals. Choose your profile and I’ll show you where to start.',
+        'hero' => 'Yesmine Gharbi,<br><em>recruitment specialist</em>',
+        'question' => 'What do you want to move forward today?',
+        'lead' => 'I help candidates land the right job and companies find the right people, with free tools, guides and support.',
         'profile_label' => 'Your profile',
         'tab_candidates' => 'Candidates',
         'tab_recruiters' => 'Recruiters & HR',
         'tab_companies' => 'Companies',
         'cta_candidates' => 'Start with my CV',
         'cta_recruiters' => 'See HR resources',
+        'cta_recruiters_contact' => 'Discuss my hiring needs',
         'cta_companies' => 'Discuss my project',
         'cv_link' => 'Create and test my ATS CV',
         'cv_card' => 'Create my CV and test it against a job ad',
@@ -73,7 +76,7 @@ return [
         'no_testimonials' => 'No testimonials are available yet.',
         'community_tag' => 'Join the community', 'newsletter_title' => 'Stay <em>in the loop</em>',
         'newsletter_text' => 'New training, free resources and exclusive advice — straight to your inbox.',
-        'subscribe' => 'Subscribe', 'no_spam' => 'No spam. Unsubscribe in one click.',
+        'subscribe' => 'Subscribe', 'no_spam' => 'No spam. Unsubscribe at any time by email.',
         'search_placeholder' => 'your@email.com',
     ],
     'cv_ats' => [

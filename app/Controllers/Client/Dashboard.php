@@ -70,8 +70,8 @@ class Dashboard extends BaseController
         }
 
         $rules = [
-            'prenom' => 'required|alpha_space|max_length[80]',
-            'nom' => 'required|alpha_space|max_length[80]',
+            'prenom' => 'required|' . UserModel::NAME_RULE,
+            'nom' => 'required|' . UserModel::NAME_RULE,
             'date_naissance' => 'permit_empty|valid_date',
             'situation_actuelle' => "permit_empty|in_list[Etudiant(e),Salarie,Chef d'entreprise,Freelance,A la recherche d'une nouvelle opportunite,Recruteur]",
         ];

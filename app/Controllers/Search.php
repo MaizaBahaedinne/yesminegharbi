@@ -46,7 +46,7 @@ class Search extends BaseController
                 ->findAll(8);
 
             $articles = new NewsArticleModel();
-            $results['articles'] = $articles
+            $results['articles'] = array_map([NewsArticleModel::class, 'forDisplay'], $articles
                 ->where('statut', 'publie')
                 ->where('published_at <=', date('Y-m-d H:i:s'))
                 ->groupStart()
@@ -55,7 +55,7 @@ class Search extends BaseController
                     ->orLike('contenu', $query)
                 ->groupEnd()
                 ->orderBy('published_at', 'DESC')
-                ->findAll(8);
+                ->findAll(8));
         }
 
         return $this->render('pages/search', [

@@ -6,6 +6,9 @@ use CodeIgniter\Model;
 
 class UserModel extends Model
 {
+    /** Prénoms et noms : lettres de toutes les langues, accents, espaces, tirets et apostrophes. */
+    public const NAME_RULE = 'max_length[80]|regex_match[/^[\p{L}\p{M}][\p{L}\p{M} .\'’-]*$/u]';
+
     protected $table          = 'users';
     protected $primaryKey     = 'id';
     protected $returnType     = 'array';

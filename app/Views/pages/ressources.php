@@ -39,6 +39,10 @@ $filterGroups = [
     'type'       => [$text['type'], $typeLabels],
     'thematique' => [$text['topic'], array_replace(\App\Models\RessourceModel::THEMATIQUES, $text['topics'])],
 ];
+foreach ($filterGroups as $key => [$label, $options]) {
+    $filterGroups[$key][1] = array_intersect_key($options, array_flip($available[$key]));
+}
+$filterGroups = array_filter($filterGroups, static fn (array $group): bool => count($group[1]) > 1);
 $activeCount = count(array_filter($filters, static fn (string $v): bool => $v !== 'tous'));
 ?>
 <section class="p-head">
@@ -71,7 +75,7 @@ $activeCount = count(array_filter($filters, static fn (string $v): bool => $v !=
     <div class="p-resources">
       <?php foreach ($resources as $r):
         $premium = ! empty($r['is_premium']);
-        $url     = site_url('ressources/' . ($r['slug'] ?? ''));
+        $url     = site_url($r['url'] ?? 'ressources/' . ($r['slug'] ?? ''));
         $kind    = [$typeLabels[$r['type']] ?? ucfirst((string) $r['type'])];
         if ($premium && in_array($r['tag_badge'] ?? '', ['populaire', 'nouveau'], true)) {
             $kind[] = $text['badges'][$r['tag_badge']] ?? ucfirst($r['tag_badge']);
@@ -83,7 +87,9 @@ $activeCount = count(array_filter($filters, static fn (string $v): bool => $v !=
         <p><?= esc($r['description_courte']) ?></p>
         <div class="v-meta">
           <strong><?= esc(! $premium ? $text['free'] : ((float) $r['prix'] > 0 ? number_format((float) $r['prix'], 0, ',', ' ') . ' TND' : $text['premium'])) ?></strong>
-          <?php if (! $premium && empty($isLoggedIn)): ?>
+          <?php if (isset($r['url'])): ?>
+          <a class="p-action" href="<?= esc($url) ?>"><?= esc($text['view']) ?></a>
+          <?php elseif (! $premium && empty($isLoggedIn)): ?>
           <button type="button" class="p-action open-download" data-id="<?= (int) $r['id'] ?>" data-titre="<?= esc($r['titre']) ?>"><?= esc($text['download']) ?></button>
           <?php elseif (! $premium && in_array((int) $r['id'], $ownedResourceIds ?? [], true)): ?>
           <a class="p-action" href="<?= site_url('ressources/download/' . ($r['slug'] ?? '')) ?>"><?= esc($text['download']) ?></a>

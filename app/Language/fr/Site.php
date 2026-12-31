@@ -2,8 +2,9 @@
 
 return [
     'tagline' => 'COACHING · RECRUTEMENT & CARRIÈRE',
-    'footer' => ['legal' => 'Mentions légales'],
+    'footer' => ['legal' => 'Mentions légales', 'privacy' => 'Politique de confidentialité'],
     'nav' => [
+        'learn' => 'Apprendre', 'about_training' => 'Se former en vidéo', 'about_resources' => 'Guides, modèles et méthodes', 'about_news' => 'Articles et conseils',
         'guides' => 'Guides pratiques',
         'career' => 'Profil Carrière', 'about' => 'À propos', 'tools' => 'Outils', 'cv' => 'CV ATS', 'training' => 'Formations',
         'resources' => 'Ressources', 'companies' => 'Entreprises', 'news' => 'Actualités',
@@ -15,14 +16,16 @@ return [
         'open_menu' => 'Ouvrir le menu', 'account' => 'Mon compte',
     ],
     'vitrine' => [
-        'question' => 'Que voulez-vous <em>faire avancer</em> aujourd’hui ?',
-        'lead' => 'Des conseils terrain, pas des manuels. Choisissez votre profil, je vous montre par où commencer.',
+        'hero' => 'Yesmine Gharbi,<br><em>spécialiste du recrutement</em>',
+        'question' => 'Que voulez-vous faire avancer aujourd’hui ?',
+        'lead' => 'J’aide les candidats à décrocher le bon poste et les entreprises à trouver les bonnes personnes, avec des outils gratuits, des guides et un accompagnement.',
         'profile_label' => 'Votre profil',
         'tab_candidates' => 'Candidats',
         'tab_recruiters' => 'Recruteurs et RH',
         'tab_companies' => 'Entreprises',
         'cta_candidates' => 'Commencer par mon CV',
         'cta_recruiters' => 'Voir les ressources RH',
+        'cta_recruiters_contact' => 'Parler de mes recrutements',
         'cta_companies' => 'Parler de mon projet',
         'cv_link' => 'Créer et tester mon CV ATS',
         'cv_card' => 'Créer mon CV et le tester face à une offre',
@@ -73,7 +76,7 @@ return [
         'no_testimonials' => 'Aucun témoignage disponible pour le moment.',
         'community_tag' => 'Rejoindre la communauté', 'newsletter_title' => 'Restez <em>au courant</em>',
         'newsletter_text' => 'Nouvelles formations, ressources gratuites, conseils exclusifs — directement dans votre boîte mail.',
-        'subscribe' => 'Je m’abonne', 'no_spam' => 'Pas de spam. Désabonnement en un clic.',
+        'subscribe' => 'Je m’abonne', 'no_spam' => 'Pas de spam. Désabonnement sur simple demande par email.',
         'search_placeholder' => 'votre@email.com',
     ],
     'cv_ats' => [

@@ -6,6 +6,9 @@ use CodeIgniter\Model;
 
 class SettingsModel extends Model
 {
+    /** Informations des mentions légales, à remplir dans l'admin (clés « legal_… »). */
+    public const LEGAL = ['name' => 'Nom ou raison sociale', 'form' => 'Forme juridique', 'number' => 'Identifiant fiscal ou numéro d’entreprise', 'address' => 'Adresse', 'phone' => 'Téléphone', 'host' => 'Hébergeur : nom, adresse, site web'];
+
     protected $table      = 'settings';
     protected $primaryKey = 'key';
     protected $useAutoIncrement = false;

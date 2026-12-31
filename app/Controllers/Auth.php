@@ -466,10 +466,8 @@ class Auth extends BaseController
     {
         $rules = [
             'email' => 'required|valid_email|max_length[255]',
-            'prenom' => 'required|alpha_space|max_length[80]',
-            'nom' => 'required|alpha_space|max_length[80]',
-            'date_naissance' => 'required|valid_date',
-            'situation_actuelle' => "required|in_list[Etudiant(e),Salarie,Chef d'entreprise,Freelance,A la recherche d'une nouvelle opportunite,Recruteur]",
+            'prenom' => 'required|' . UserModel::NAME_RULE,
+            'nom' => 'required|' . UserModel::NAME_RULE,
         ];
 
         if (! $this->validate($rules)) {
@@ -479,8 +477,6 @@ class Auth extends BaseController
         $email = strtolower(trim((string) $this->request->getPost('email')));
         $prenom = trim((string) $this->request->getPost('prenom'));
         $nom = trim((string) $this->request->getPost('nom'));
-        $dateNaissance = trim((string) $this->request->getPost('date_naissance'));
-        $situationActuelle = trim((string) $this->request->getPost('situation_actuelle'));
 
         $userModel = new UserModel();
         $user = $userModel->findByEmail($email);
@@ -497,23 +493,15 @@ class Auth extends BaseController
         $activationExpiresAt = Time::now()->addMinutes(15)->toDateTimeString();
         $token = bin2hex(random_bytes(16));
 
-        $db = \Config\Database::connect();
-        $hasSituationColumn = $db->fieldExists('situation_actuelle', 'users');
-
         $data = [
             'prenom' => $prenom,
             'nom' => $nom,
-            'date_naissance' => $dateNaissance,
             'email' => $email,
             'activation_token' => $token,
             'activation_code' => $activationCode,
             'activation_code_expires_at' => $activationExpiresAt,
             'is_active' => 0,
         ];
-
-        if ($hasSituationColumn) {
-            $data['situation_actuelle'] = $situationActuelle;
-        }
 
         if (! $user) {
             $userModel->insert($data);

@@ -95,7 +95,7 @@
 
   document.querySelectorAll('.v-hero, .p-head, .d-hero, .v-about').forEach((band) => {
     band.classList.add('has-glow');
-    const portrait = band.querySelector('.v-portrait img');
+    const portrait = band.querySelector('.v-portrait img, .v-hero-photo img');
     band.addEventListener('pointermove', (event) => {
       const box = band.getBoundingClientRect();
       const x = event.clientX - box.left;

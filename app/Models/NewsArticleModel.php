@@ -40,6 +40,25 @@ class NewsArticleModel extends Model
         return null;
     }
 
+    /** Pour l'affichage : pas de titre crié en majuscules, ni de résumé qui répète le titre. */
+    public static function forDisplay(array $article): array
+    {
+        $title = trim((string) $article['titre']);
+        $plain = static fn (string $text): string => trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', mb_strtolower($text)));
+        if ($plain((string) ($article['extrait'] ?? '')) === $plain($title)) {
+            $article['extrait'] = '';
+        }
+        if (preg_match('/\p{Lu}{4}/u', $title) && $title === mb_strtoupper($title)) {
+            $title = mb_strtolower($title);
+            $title = mb_strtoupper(mb_substr($title, 0, 1)) . mb_substr($title, 1);
+            $names = ['linkedin' => 'LinkedIn', 'cv' => 'CV', 'rh' => 'RH', 'ats' => 'ATS', 'ia' => 'IA', 'pdf' => 'PDF', 'tunisie' => 'Tunisie', 'yesmine' => 'Yesmine'];
+            $title = preg_replace_callback('/\b(' . implode('|', array_keys($names)) . ')\b/iu', static fn (array $m): string => $names[mb_strtolower($m[1])], $title);
+        }
+        $article['titre'] = $title;
+
+        return $article;
+    }
+
     public static function routeSlug(string $value): string
     {
         if (function_exists('transliterator_transliterate')) {

@@ -11,6 +11,9 @@ $price = static fn (array $item): string => (float) $item['prix'] > 0
     ? number_format((float) $item['prix'], 0, ',', ' ') . ' TND'
     : lang('Site.vitrine.premium');
 
+// Sans ressource RH publiée, le bouton des recruteurs mène au contact plutôt qu'à une page vide.
+$ctaLabels = ['recruiters' => $ressources_rh !== [] ? 'cta_recruiters' : 'cta_recruiters_contact'];
+
 $networks = array_filter([
     'Instagram' => ['instagram', 'social_instagram'],
     'TikTok'    => ['tiktok', 'social_tiktok'],
@@ -27,7 +30,7 @@ $profiles = [
         'cta'   => site_url('cv-ats'),
         'links' => [[site_url('cv-ats'), lang('Site.vitrine.cv_link'), lang('Site.home.free')], [site_url('profil-carriere'), lang('Career.name'), lang('Site.home.free')]],
     ],
-    'recruiters' => ['text' => $h('recruiters_text'), 'cta' => site_url('ressources'), 'links' => []],
+    'recruiters' => ['text' => $h('recruiters_text'), 'cta' => site_url($ressources_rh !== [] ? 'ressources?thematique=recrutement-rh' : 'contact?sujet=collaboration-entreprise'), 'links' => []],
     'companies'  => [
         'text'  => $h('companies_text'),
         'cta'   => site_url('contact'),
@@ -53,10 +56,13 @@ $profiles['recruiters']['links'][] = [site_url('actualites'), lang('Site.vitrine
 <noscript><style>.v-panel[hidden]{display:block}</style></noscript>
 <section class="v-hero">
   <div class="v-in v-hero-grid">
-    <div class="v-hero-main">
-      <h1><?= lang('Site.vitrine.question') ?></h1>
+    <div class="v-hero-copy">
+      <h1><?= lang('Site.vitrine.hero') ?></h1>
       <p class="v-lead"><?= $t('lead') ?></p>
-
+    </div>
+    <div class="v-hero-photo"><img src="<?= base_url('assets/img/yesmine-hero.png') ?>" width="707" height="1052" alt="Yesmine Gharbi" fetchpriority="high"></div>
+    <div class="v-hero-main">
+      <h2><?= $t('question') ?></h2>
       <div class="v-tabs" role="tablist" aria-label="<?= $t('profile_label') ?>">
         <?php foreach (array_keys($profiles) as $key): ?>
         <button type="button" class="v-tab" role="tab" id="tab-<?= $key ?>" aria-controls="panel-<?= $key ?>" aria-selected="<?= $key === 'candidates' ? 'true' : 'false' ?>"><?= view('partials/icon', ['name' => ['candidates' => 'user', 'recruiters' => 'users', 'companies' => 'building'][$key]]) ?><?= $t('tab_' . $key) ?></button>
@@ -70,13 +76,9 @@ $profiles['recruiters']['links'][] = [site_url('actualites'), lang('Site.vitrine
           <li><a href="<?= esc($url) ?>"><span><?= esc($label) ?></span><?php if ($note !== ''): ?><small><?= esc($note) ?></small><?php endif; ?></a></li>
           <?php endforeach; ?>
         </ul>
-        <a href="<?= esc($profile['cta']) ?>" class="btn-primary"><?= $t('cta_' . $key) ?></a>
+        <a href="<?= esc($profile['cta']) ?>" class="btn-primary"><?= $t($ctaLabels[$key] ?? 'cta_' . $key) ?></a>
       </div>
       <?php endforeach; ?>
-    </div>
-    <div class="v-portrait">
-      <img src="<?= base_url('assets/img/yesmine-hero.png') ?>" width="707" height="1052" alt="Yesmine Gharbi" fetchpriority="high">
-      <p><strong><?= $h('about_title') ?></strong> <?= $h('about_role') ?></p>
     </div>
   </div>
 </section>
@@ -89,8 +91,8 @@ $profiles['recruiters']['links'][] = [site_url('actualites'), lang('Site.vitrine
     </div>
     <?php if ($networks !== []): ?>
     <ul class="v-numbers">
-      <?php foreach ($networks as [$net, $label]): ?>
-      <li><a href="<?= esc($settings[$net . '_url']) ?>" target="_blank" rel="noopener"><strong dir="ltr"><?= esc($settings[$net . '_followers']) ?></strong><?= $h($label) ?></a></li>
+      <?php foreach ($networks as $name => [$net]): ?>
+      <li><a href="<?= esc($settings[$net . '_url']) ?>" target="_blank" rel="noopener" aria-label="<?= esc($name . ' : ' . $settings[$net . '_followers']) ?>"><i class="fa-brands fa-<?= ['linkedin' => 'linkedin-in', 'facebook' => 'facebook-f'][$net] ?? $net ?>" aria-hidden="true"></i><strong dir="ltr"><?= esc($settings[$net . '_followers']) ?></strong></a></li>
       <?php endforeach; ?>
     </ul>
     <?php endif; ?>
@@ -200,7 +202,7 @@ $profiles['recruiters']['links'][] = [site_url('actualites'), lang('Site.vitrine
         <button type="submit" class="btn-primary"><?= $h('subscribe') ?></button>
         <div id="newsletterMsg" role="status"></div>
       </form>
-      <small><?= $h('no_spam') ?></small>
+      <small><?= $h('no_spam') ?> <a href="<?= site_url('confidentialite') ?>"><?= esc(lang('Site.footer.privacy')) ?></a></small>
     </div>
   </div>
 </section>

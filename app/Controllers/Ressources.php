@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use CodeIgniter\Exceptions\PageNotFoundException;
+use App\Models\GuideModel;
 use App\Models\ResourceOrderModel;
 use App\Models\RessourceModel;
 use App\Models\UserModel;
@@ -366,37 +367,47 @@ class Ressources extends BaseController
             ? $userResourceModel->getResourceIdsByUser($userId)
             : [];
 
-        $builder = $this->model->orderBy('created_at', 'DESC');
+        // Les guides en ligne sont des ressources gratuites : ils complètent le catalogue.
+        $all    = array_merge($this->model->orderBy('created_at', 'DESC')->findAll(), $this->guidesAsResources($locale));
+        $topics = static fn (array $r): array => array_filter(array_merge([(string) $r['thematique']], explode(',', (string) ($r['thematiques_secondaires'] ?? ''))));
 
-        if ($access === 'gratuit') {
-            $builder->where('is_premium', 0);
-        } elseif ($access === 'premium') {
-            $builder->where('is_premium', 1);
-        }
-
-        if ($type !== 'tous') {
-            $builder->where('type', $type);
-        }
-
-        if ($thematique !== 'tous') {
-            // $thematique is whitelisted above, safe to inline.
-            $builder->groupStart()
-                ->where('thematique', $thematique)
-                ->orWhere("FIND_IN_SET('{$thematique}', thematiques_secondaires) >", 0, false)
-                ->groupEnd();
-        }
-
-        $resources = $builder->findAll();
+        $resources = array_filter($all, static fn (array $r): bool => ($access === 'tous' || ($access === 'premium') === ! empty($r['is_premium']))
+            && ($type === 'tous' || $r['type'] === $type)
+            && ($thematique === 'tous' || in_array($thematique, $topics($r), true)));
 
         return $this->render('pages/ressources', [
             'page_title'       => $locale === 'ar' ? 'الموارد المجانية والمميزة — ياسمين الغربي' : ($locale === 'en' ? 'Free and premium resources — Yesmine Gharbi' : 'Ressources Gratuites et Premium — Yesmine Gharbi'),
             'page_description' => $locale === 'ar' ? 'اكتشفوا جميع الموارد المجانية والمميزة في مكان واحد.' : ($locale === 'en' ? 'Explore all free and premium resources in one place.' : 'Découvrez toutes les ressources: gratuites et premium, sur une seule page.'),
             'resources'        => $resources,
+            // Seuls les filtres qui mènent à un résultat sont proposés.
+            'available'        => [
+                'access'     => array_values(array_unique(array_map(static fn (array $r): string => empty($r['is_premium']) ? 'gratuit' : 'premium', $all))),
+                'type'       => array_values(array_unique(array_column($all, 'type'))),
+                'thematique' => array_values(array_unique(array_merge(...array_map($topics, $all ?: [['thematique' => '']])))),
+            ],
             'ownedResourceIds' => $ownedResourceIds,
             'active_access'    => in_array($access, ['tous', 'gratuit', 'premium'], true) ? $access : 'tous',
             'active_type'      => $type,
             'active_thematique' => $thematique,
         ]);
+    }
+
+    private function guidesAsResources(string $locale): array
+    {
+        $topics = ['linkedin' => 'linkedin-branding', 'emploi' => 'recherche-emploi', 'cv' => 'cv-candidature', 'entretien' => 'carriere', 'apprendre' => 'apprentissage-formation'];
+
+        return array_map(static fn (array $g): array => [
+            'id'                      => 0,
+            'url'                     => 'guides/' . $g['slug'],
+            'slug'                    => $g['slug'],
+            'titre'                   => $g['titre'],
+            'description_courte'      => $g['resume'],
+            'type'                    => str_contains($g['contenu'], '- [ ]') ? 'checklist' : 'guide',
+            'thematique'              => $topics[$g['parcours']] ?? 'carriere',
+            'thematiques_secondaires' => $g['parcours'] === 'emploi' ? 'ia-carriere' : '',
+            'is_premium'              => 0,
+            'prix'                    => 0,
+        ], (new GuideModel())->published($locale));
     }
 
     private function resolvePromo(string $code): array
