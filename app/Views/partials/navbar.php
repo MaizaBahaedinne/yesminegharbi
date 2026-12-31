@@ -31,7 +31,7 @@ $menu = [
 ];
 ?>
 <nav class="topbar" aria-label="Navigation principale">
-  <a href="<?= site_url('/') ?>" class="nav-logo" aria-label="<?= esc($brandHomeLabel) ?>"><span class="nav-brand-name"><?= esc($isArabic ? 'ياسمين' : 'Yesmine') ?> <span><?= esc($isArabic ? 'الغربي' : 'Gharbi') ?></span></span></a>
+  <a href="<?= site_url('/') ?>" class="nav-logo" aria-label="<?= esc($brandHomeLabel) ?>"><?= view('partials/logo-mark') ?><span class="nav-brand-name"><?= esc($isArabic ? 'ياسمين' : 'Yesmine') ?> <span><?= esc($isArabic ? 'الغربي' : 'Gharbi') ?></span></span></a>
 
   <ul class="topbar-links">
     <?php foreach ($menu as $item): ?>
@@ -98,7 +98,7 @@ $menu = [
   <button type="button" class="nav-mobile-backdrop" data-close-mobile aria-label="Fermer le menu"></button>
   <div class="nav-mobile-panel" role="dialog" aria-modal="true" aria-label="Navigation principale">
     <div class="nav-mobile-head">
-      <a href="<?= site_url('/') ?>" class="nav-logo" aria-label="<?= esc($brandHomeLabel) ?>"><span class="nav-brand-name"><?= esc($isArabic ? 'ياسمين' : 'Yesmine') ?> <span><?= esc($isArabic ? 'الغربي' : 'Gharbi') ?></span></span></a>
+      <a href="<?= site_url('/') ?>" class="nav-logo" aria-label="<?= esc($brandHomeLabel) ?>"><?= view('partials/logo-mark') ?><span class="nav-brand-name"><?= esc($isArabic ? 'ياسمين' : 'Yesmine') ?> <span><?= esc($isArabic ? 'الغربي' : 'Gharbi') ?></span></span></a>
       <button type="button" class="nav-mobile-close" data-close-mobile aria-label="<?= esc(lang('Site.nav.close')) ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
     <form action="<?= site_url('recherche') ?>" method="get" class="nav-mobile-search" role="search">

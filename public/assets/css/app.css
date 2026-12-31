@@ -42,8 +42,8 @@ body > nav {
 
 .nav-logo {
   display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  gap: 10px;
   white-space: nowrap;
   flex-shrink: 0;
   font-family: 'Poppins','Noto Sans Arabic',sans-serif;

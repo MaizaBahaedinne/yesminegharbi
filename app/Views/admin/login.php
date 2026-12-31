@@ -6,12 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <title>Administration — Yesmine Gharbi</title>
+  <link rel="icon" href="<?= base_url('assets/brand/favicon.svg') ?>" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= base_url($css) . '?v=' . (is_file(FCPATH . $css) ? filemtime(FCPATH . $css) : 0) ?>">
 </head>
 <body class="a-login">
 <main>
-  <a class="a-logo" href="<?= base_url('/') ?>">Yesmine Gharbi <span>Administration</span></a>
+  <a class="a-logo" href="<?= base_url('/') ?>"><?= view('partials/logo-mark') ?><b>Yesmine Gharbi <span>Administration</span></b></a>
   <h1>Connexion</h1>
   <?php if (session()->getFlashdata('error')): ?>
   <div class="a-alert is-error" role="alert"><?= esc(session()->getFlashdata('error')) ?></div>

@@ -15,7 +15,7 @@ $footerNetworks = array_filter(
   <div class="v-in">
     <div class="footer-main">
       <div class="footer-brand">
-        <a href="<?= site_url('/') ?>" class="footer-name"><?= esc(lang('Site.home.about_title')) ?></a>
+        <a href="<?= site_url('/') ?>" class="footer-name"><?= view('partials/logo-mark') ?><?= esc(lang('Site.home.about_title')) ?></a>
         <p><?= esc(lang('Site.home.about_role')) ?></p>
         <a href="mailto:<?= esc($footerEmail) ?>" class="footer-email" dir="ltr"><?= esc($footerEmail) ?></a>
         <?php if ($footerNetworks): ?>

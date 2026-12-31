@@ -35,7 +35,8 @@
   <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=' . $cssVer) ?>">
   <link rel="stylesheet" href="<?= base_url('assets/css/vitrine.css?v=' . $vitrineVer) ?>">
   <link rel="stylesheet" href="<?= base_url($motionCss) ?>">
-  <link rel="icon" href="<?= base_url('assets/images/favicon.svg') ?>" type="image/svg+xml">
+  <link rel="icon" href="<?= base_url('assets/brand/favicon.svg') ?>" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="<?= base_url('assets/brand/apple-touch-icon.png') ?>">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body<?= $siteMotion ? ' class="site-motion"' : '' ?>>

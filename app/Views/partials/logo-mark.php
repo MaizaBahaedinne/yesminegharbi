@@ -1,0 +1,2 @@
+<?php /** Signe YG. Le G prend la couleur du texte, le Y celle de --logo-accent. Fichiers à télécharger : public/assets/brand. */ ?>
+<svg class="logo-mark" viewBox="4 5 88 91" aria-hidden="true" focusable="false"><path fill="currentColor" d="M61.44 10.63A43.5 43.5 0 1 0 91.5 52V45.5H71V58.5H77.8A30.5 30.5 0 1 1 57.43 22.99Z"/><path fill="var(--logo-accent, #D9330A)" d="M27.52 42.17L37.48 33.83L47.96 46.34L80.99 6.36L91.01 14.64L54.5 58.84L54.5 75.5L41.5 75.5L41.5 58.86Z"/></svg>

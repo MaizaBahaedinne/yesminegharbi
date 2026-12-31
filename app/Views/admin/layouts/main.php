@@ -37,7 +37,7 @@ $groups = [
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= $asset('assets/css/admin.css') ?>">
-  <link rel="icon" href="<?= base_url('assets/images/favicon.svg') ?>" type="image/svg+xml">
+  <link rel="icon" href="<?= base_url('assets/brand/favicon.svg') ?>" type="image/svg+xml">
   <script>try { if (localStorage.getItem('adminMenu') === 'off') document.documentElement.classList.add('menu-off'); } catch (e) {}</script>
   <script src="<?= $asset('assets/js/admin.js') ?>" defer></script>
 </head>
@@ -85,7 +85,7 @@ $groups = [
 </header>
 
 <aside class="a-side" id="menu">
-  <a class="a-logo" href="<?= base_url('admin') ?>">Yesmine Gharbi <span>Administration</span></a>
+  <a class="a-logo" href="<?= base_url('admin') ?>"><?= view('partials/logo-mark') ?><b>Yesmine Gharbi <span>Administration</span></b></a>
   <nav aria-label="Administration">
     <?php foreach ($groups as $label => $links): ?>
     <?php if ($label !== ''): ?><h2><?= $label ?></h2><?php endif; ?>
