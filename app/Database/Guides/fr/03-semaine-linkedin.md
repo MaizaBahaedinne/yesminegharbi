@@ -1,7 +1,6 @@
 titre: Planifiez votre semaine LinkedIn
 resume: Préparez vos posts de la semaine avec Claude, puis programmez-les avec Google Sheets et Zapier, sans coder.
 parcours: linkedin
-langue: fr
 statut: brouillon
 ---
 ## Générez votre tableau de bord

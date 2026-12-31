@@ -1,7 +1,6 @@
 titre: Transformez votre CV en portfolio personnel
 resume: Demandez à Claude un site portfolio animé à partir de votre CV, sans écrire une ligne de code.
 parcours: cv
-langue: fr
 ---
 Votre CV dit aux recruteurs ce que vous avez fait. Un portfolio leur montre **qui vous êtes, ce que vous savez faire et sur quels projets vous avez travaillé**.
 

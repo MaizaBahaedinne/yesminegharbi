@@ -38,7 +38,47 @@ class GuideText
         }
         preg_match('/^(\d+)-(.+)\.md$/', basename($path), $name);
 
-        return $data + ['ordre' => (int) $name[1], 'slug' => $name[2], 'contenu' => trim($body)];
+        return $data + ['langue' => basename(dirname($path)), 'ordre' => (int) $name[1], 'slug' => $name[2], 'contenu' => trim($body)];
+    }
+
+    /**
+     * Traduit le texte ligne par ligne en gardant la mise en forme. Les blocs à copier et les adresses ne changent pas.
+     *
+     * @param callable(list<string>): ?list<string> $translate
+     */
+    public static function translate(string $text, callable $translate): ?string
+    {
+        $parts = [];
+        $texts = [];
+        $code  = false;
+        foreach (preg_split('/\R/u', $text) ?: [] as $line) {
+            $fence = str_starts_with(trim($line), '```');
+            if ($fence || $code || trim($line) === '') {
+                $code = $fence ? ! $code : $code;
+                $parts[] = [$line . "\n", false];
+                continue;
+            }
+            preg_match('/^(#{2,3} |- \[ \] |[-•] |\d+\. |> ?|\? |! \d+ |= \d+-\d+ \| )?(.*?)( \(\d+\))?$/u', trim($line), $m);
+            $parts[] = [$m[1], false];
+            foreach (preg_split('/(\]\([^)\s]+\)|\[|\*\*| \| )/u', $m[2], -1, PREG_SPLIT_DELIM_CAPTURE) as $i => $piece) {
+                $words = $i % 2 === 0 && preg_match('/\p{L}/u', $piece) === 1;
+                if (! $words) {
+                    $parts[] = [$piece, false];
+                    continue;
+                }
+                preg_match('/^(\s*)(.*?)(\s*)$/us', $piece, $w);
+                array_push($parts, [$w[1], false], [count($texts), true], [$w[3], false]);
+                $texts[] = $w[2];
+            }
+            $parts[] = [($m[3] ?? '') . "\n", false];
+        }
+
+        $done = $texts === [] ? [] : $translate($texts);
+        if ($done === null) {
+            return null;
+        }
+
+        return trim(implode('', array_map(static fn (array $part): string => $part[1] ? trim($done[$part[0]]) : $part[0], $parts)));
     }
 
     private function blocks(array $lines): string
@@ -127,7 +167,7 @@ class GuideText
                 $warning = ' data-min="' . $m[1] . '" data-warning="' . esc($m[2]) . '"';
             } elseif (preg_match('/^- \[ \]\s*(.+?)\s*\((\d+)\)$/u', $line, $m)) {
                 $max += (int) $m[2];
-                $html .= '<label><input type="checkbox" value="' . $m[2] . '"><span>' . $this->inline($m[1]) . '</span><small>' . $m[2] . '&nbsp;pts</small></label>';
+                $html .= '<label><input type="checkbox" value="' . $m[2] . '"><span>' . $this->inline($m[1]) . '</span><small>' . $m[2] . '&nbsp;' . esc(lang('Guides.points')) . '</small></label>';
             }
         }
         $this->total += $max;

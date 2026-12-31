@@ -28,15 +28,11 @@ class Search extends BaseController
                 ->orderBy('sort_order', 'ASC')
                 ->findAll(8);
 
-            $results['guides'] = (new GuideModel())
-                ->where('statut', 'publie')
-                ->groupStart()
-                    ->like('titre', $query)
-                    ->orLike('resume', $query)
-                    ->orLike('contenu', $query)
-                ->groupEnd()
-                ->orderBy('ordre', 'ASC')
-                ->findAll(8);
+            // On cherche dans la version que le visiteur va lire.
+            $results['guides'] = array_slice(array_filter(
+                (new GuideModel())->published($this->viewData['siteLocale']),
+                static fn (array $g): bool => mb_stripos($g['titre'] . ' ' . $g['resume'] . ' ' . $g['contenu'], $query) !== false
+            ), 0, 8);
 
             $ressources = new RessourceModel();
             $results['ressources'] = $ressources

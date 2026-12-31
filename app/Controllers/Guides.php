@@ -11,7 +11,7 @@ class Guides extends BaseController
     public function index(): string
     {
         $groups = array_fill_keys(array_keys(GuideModel::PARCOURS), []);
-        foreach ((new GuideModel())->published() as $guide) {
+        foreach ((new GuideModel())->published($this->viewData['siteLocale']) as $guide) {
             $groups[$guide['parcours']][] = $guide;
         }
 
@@ -26,13 +26,17 @@ class Guides extends BaseController
     public function detail(string $slug): string
     {
         $model = new GuideModel();
-        $guide = $model->where('slug', $slug)->first();
+        $model->where('slug', $slug);
         // Un brouillon n'est visible que depuis une session admin.
-        if (! $guide || ($guide['statut'] !== 'publie' && ! session()->get('admin_logged_in'))) {
+        if (! session()->get('admin_logged_in')) {
+            $model->where('statut', 'publie');
+        }
+        $guide = GuideModel::pick($model->findAll(), $this->viewData['siteLocale']);
+        if (! $guide) {
             throw PageNotFoundException::forPageNotFound();
         }
 
-        $others = array_filter($model->published(), static fn (array $g): bool => $g['parcours'] === $guide['parcours'] && $g['id'] !== $guide['id']);
+        $others = array_filter($model->published($this->viewData['siteLocale']), static fn (array $g): bool => $g['parcours'] === $guide['parcours'] && $g['slug'] !== $guide['slug']);
 
         return $this->render('pages/guides/detail', [
             'page_title'       => $guide['titre'] . ' — Yesmine Gharbi',

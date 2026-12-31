@@ -16,8 +16,22 @@ class GuideModel extends Model
     protected $allowedFields = ['slug', 'titre', 'resume', 'parcours', 'langue', 'contenu', 'statut', 'ordre'];
     protected $useTimestamps = true;
 
-    public function published(): array
+    /** Un guide publié par sujet, dans la langue demandée ou, à défaut, dans une autre. */
+    public function published(string $locale): array
     {
-        return $this->where('statut', 'publie')->orderBy('ordre')->orderBy('id')->findAll();
+        $guides = [];
+        foreach ($this->where('statut', 'publie')->orderBy('ordre')->orderBy('id')->findAll() as $guide) {
+            $guides[$guide['slug']][] = $guide;
+        }
+
+        return array_values(array_map(static fn (array $versions): array => self::pick($versions, $locale), $guides));
+    }
+
+    /** Version à afficher : la langue demandée, sinon le français, sinon la première disponible. */
+    public static function pick(array $versions, string $locale): ?array
+    {
+        $byLanguage = array_column($versions, null, 'langue');
+
+        return $byLanguage[$locale] ?? $byLanguage['fr'] ?? reset($byLanguage) ?: null;
     }
 }

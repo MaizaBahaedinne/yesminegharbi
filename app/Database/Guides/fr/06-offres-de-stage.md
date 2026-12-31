@@ -1,7 +1,6 @@
 titre: Trouvez les dernières offres de stage en Tunisie avec ChatGPT
 resume: Un prompt pour regrouper dans un tableau les stages publiés au cours des 3 dernières semaines.
 parcours: emploi
-langue: fr
 ---
 Pour éviter le stress de dernière minute, préparez votre recherche de stage dès maintenant. Au lieu de passer d’un site à l’autre, demandez à ChatGPT de regrouper les offres récentes.
 

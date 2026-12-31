@@ -25,6 +25,7 @@ return [
     'priorities' => 'Your priorities',
     'in_fr' => 'In French',
     'in_en' => 'In English',
-    'in_ar' => 'In Tunisian Arabic',
+    'in_ar' => 'In Arabic',
+    'points' => 'pts',
     'home_link' => 'See all guides',
 ];

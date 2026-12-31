@@ -1,7 +1,6 @@
 titre: Trouvez les offres d’emploi qui correspondent à votre profil
 resume: Utilisez Claude pour analyser votre CV et repérer des opportunités récentes et pertinentes en Tunisie.
 parcours: emploi
-langue: fr
 ---
 Chercher un emploi, ce n’est pas seulement envoyer le plus de candidatures possible. C’est aussi savoir **quelles opportunités correspondent réellement à votre profil**.
 

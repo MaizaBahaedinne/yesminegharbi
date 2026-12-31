@@ -1,7 +1,6 @@
 titre: Entretien RH : 5 questions et ce qu’on évalue vraiment
 resume: Pour chaque question, ce que le recruteur observe, la bonne stratégie et le piège classique.
 parcours: entretien
-langue: fr
 ---
 Ouvrez une question, préparez votre réponse à voix haute, puis passez à la suivante.
 

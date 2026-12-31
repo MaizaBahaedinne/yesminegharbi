@@ -1,7 +1,6 @@
 titre: Négocier son salaire : la structure à suivre
 resume: Deux situations, cinq étapes chacune : demander une augmentation ou négocier avant une embauche.
 parcours: entretien
-langue: fr
 ---
 ## Vous êtes en poste et vous demandez une augmentation
 ### 1. Rappelez votre rôle, simplement

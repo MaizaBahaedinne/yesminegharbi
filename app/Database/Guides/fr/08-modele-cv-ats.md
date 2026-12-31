@@ -1,7 +1,6 @@
 titre: Un modèle de CV moderne, lisible par les ATS
 resume: La structure d’un CV que les logiciels de recrutement lisent sans erreur, avec un exemple complet à adapter.
 parcours: cv
-langue: fr
 ---
 Un ATS est un logiciel qui lit et trie les CV avant le recruteur. Une seule colonne, des titres de section classiques et du texte simple : votre CV est lu correctement.
 

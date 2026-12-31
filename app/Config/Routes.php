@@ -145,6 +145,7 @@ $routes->group('admin', ['filter' => 'adminauth', 'namespace' => 'App\Controller
     $routes->post('guides/store',         'Guides::store',                    ['as' => 'admin-guides-store']);
     $routes->get('guides/(:num)/edit',    'Guides::edit/$1',                  ['as' => 'admin-guides-edit']);
     $routes->post('guides/(:num)/update', 'Guides::update/$1',                ['as' => 'admin-guides-update']);
+    $routes->post('guides/(:num)/langue/(:alpha)', 'Guides::addLanguage/$1/$2', ['as' => 'admin-guides-language']);
     $routes->post('guides/(:num)/delete', 'Guides::delete/$1',                ['as' => 'admin-guides-delete']);
     $routes->get('news',                  'News::index',                      ['as' => 'admin-news']);
     $routes->get('news/new',              'News::create',                     ['as' => 'admin-news-new']);

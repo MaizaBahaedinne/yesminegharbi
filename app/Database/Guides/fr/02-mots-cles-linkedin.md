@@ -1,7 +1,6 @@
 titre: Les mots-clés que les recruteurs cherchent vraiment sur LinkedIn
 resume: À partir de 3 offres d’emploi, trouvez les mots qu’un recruteur tape pour trouver des profils comme le vôtre.
 parcours: linkedin
-langue: fr
 ---
 Quand vous cherchez un emploi sur LinkedIn, vous pensez souvent aux mots-clés présents dans votre CV. Mais les recruteurs utilisent aussi des mots-clés précis pour trouver des profils dans la barre de recherche.
 

@@ -1,7 +1,6 @@
 titre: Diagnostic LinkedIn : votre score sur 100
 resume: Cochez ce qui est vrai pour votre profil, puis découvrez votre score et vos priorités.
 parcours: linkedin
-langue: fr
 ---
 ## Photo et image de profil
 - [ ] Ma photo est professionnelle, nette et lumineuse (5)

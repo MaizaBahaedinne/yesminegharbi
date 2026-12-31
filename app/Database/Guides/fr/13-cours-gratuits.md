@@ -1,7 +1,6 @@
 titre: Des cours gratuits pour développer vos compétences
 resume: Une sélection de cours et de plateformes gratuites, en intelligence artificielle et dans d’autres domaines.
 parcours: apprendre
-langue: fr
 ---
 ## Comprendre et utiliser l’IA
 Ces cours sont en anglais.

@@ -34,7 +34,7 @@
       const item = document.createElement('li');
       const title = document.createElement('strong');
       title.textContent = group.dataset.title;
-      item.append(title, ' : ' + group.dataset.warning);
+      item.append(title, (result.closest('[lang]').lang === 'fr' ? '\u00a0: ' : ': ') + group.dataset.warning);
       return item;
     }));
     result.querySelector('div').hidden = weak.length === 0;

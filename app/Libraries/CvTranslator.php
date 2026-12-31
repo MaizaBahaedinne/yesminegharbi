@@ -99,6 +99,12 @@ class CvTranslator
         return $cv;
     }
 
+    /** @return list<string>|null Traductions dans l'ordre reçu, pour des textes hors CV. */
+    public function texts(array $texts, string $from, string $to): ?array
+    {
+        return $this->translate($texts, $from, $to);
+    }
+
     /** @return list<string>|null Traductions dans l'ordre reçu. */
     protected function translate(array $texts, string $from, string $to): ?array
     {

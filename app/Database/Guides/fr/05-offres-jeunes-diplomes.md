@@ -1,7 +1,6 @@
 titre: Jeunes diplômés : trouvez des offres adaptées à votre niveau
 resume: Un prompt pour repérer les offres Junior, CIVP ou sans expérience en Tunisie, classées par priorité.
 parcours: emploi
-langue: fr
 ---
 Vous débutez, et la majorité des annonces demandent déjà plusieurs années d’expérience ? Les opportunités existent, mais il est difficile de repérer rapidement celles qui vous sont vraiment accessibles.
 
