@@ -92,7 +92,7 @@ final class VitrineTest extends DatabaseFeatureTestCase
             $page->assertSee('LYNDATAS');
             $page->assertDontSee('About.');
             $page->assertDontSee('COMPLÉTER');
-            $this->assertFileExists(FCPATH . "assets/cv/cv-yesmine-gharbi-{$locale}.pdf");
+            $page->assertDontSee('.pdf');
         }
         $this->assertLessThanOrEqual(120, count(preg_split('/\s+/u', implode(' ', $fr['story']))));
     }

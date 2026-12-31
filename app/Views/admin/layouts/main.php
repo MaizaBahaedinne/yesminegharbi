@@ -8,6 +8,7 @@ $news   = array_sum($badges);
 $groups = [
     ''         => [['admin', 'Tableau de bord', 'home']],
     'Contenu'  => [
+        ['admin/about', 'Page À propos', 'user'],
         ['admin/formations', 'Formations', 'cap'],
         ['admin/ressources', 'Ressources', 'file'],
         ['admin/guides', 'Guides', 'route'],

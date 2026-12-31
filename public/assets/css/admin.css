@@ -234,3 +234,22 @@ details>form .a-btn{justify-self:start}
 .a-langs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .a-langs .a-btn-on { background: var(--noir); border-color: var(--noir); color: #fff; }
 .a-cell-langs { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Page À propos : listes à lignes */
+.a-repeat{display:grid;gap:14px;justify-items:start}
+.a-repeat>[data-items]{display:grid;gap:14px;width:100%}
+.a-row{display:grid;gap:14px;min-width:0;margin:0;padding:18px;border:1px solid var(--trait);border-radius:14px}
+.a-row-name{float:left;padding:0;font-weight:600}
+.a-row-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;margin:-6px -6px 0}
+.a-logo-file{display:flex;gap:14px;align-items:flex-end}
+.a-logo-file img{flex:none;width:84px;height:56px;padding:7px;object-fit:contain;border:1px solid var(--trait);border-radius:10px;background:#fff}
+.a-logo-file img.is-dark{background:#111}
+.a-logo-file .a-field{flex:1;min-width:0}
+.a-fields-in{display:grid;gap:18px;align-content:start}
+.a-cutout{width:150px;max-height:230px;object-fit:contain;justify-self:center;background:var(--fond);border-radius:12px}
+.a-jump{display:grid;gap:2px}
+.a-jump h2{margin-bottom:8px}
+.a-jump a{padding:5px 0;text-underline-offset:3px;text-decoration-color:var(--sauge)}
+.a-jump a:hover{color:var(--rouge)}
+.a-reset{margin-top:14px}
+@media(max-width:1100px){.a-jump{display:none}}

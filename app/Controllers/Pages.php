@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\AboutPage;
 use App\Libraries\GuideText;
 use App\Models\SettingsModel;
 use App\Models\PartnerModel;
@@ -15,9 +16,14 @@ class Pages extends BaseController
 
     public function apropos(): string
     {
+        $locale = $this->viewData['siteLocale'] ?? 'fr';
+        $about  = AboutPage::content($locale);
+
         return $this->render('pages/a-propos', [
-            'page_title'       => lang('About.seo_title'),
-            'page_description' => lang('About.seo_description'),
+            'page_title'       => $about['seo_title'],
+            'page_description' => $about['seo_description'],
+            'about'            => $about,
+            'locale'           => $locale,
             'settings'         => $this->settings(),
         ]);
     }

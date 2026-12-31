@@ -1,22 +1,23 @@
 <?php
 
-/** Page À propos. « logo » : nom du fichier dans public/assets/img/entites (initiales affichées s'il n'existe pas). */
+/** Textes d'origine de la page À propos, remplacés par ceux de l'admin (voir App\Libraries\AboutPage). *mot* = en orange. */
 return [
     'seo_title' => 'Yesmine Gharbi, HR content creator in Tunis',
     'seo_description' => 'A former IT recruiter, Yesmine Gharbi helps companies build their employer brand and candidates move forward. Career path, projects and CV.',
-    'h1' => 'Yesmine Gharbi, <em>HR content creator</em>',
+    'h1' => 'Yesmine Gharbi, *HR content creator*',
     'role' => 'Employability and employer branding · Tunis, Tunisia',
     'hook' => 'A former IT recruiter, I help companies and talent connect better.',
     'contact' => 'Contact me',
-    'cv' => 'Download my CV',
-    'story_title' => 'My <em>story</em>',
+    'story_title' => 'My *story*',
     'story' => ['I started out in IT, at ISET Nabeul. Then I chose recruitment.', 'I learned the job step by step: finding people, interviewing, assessing, negotiating. First at CRIT, then at LYNDATAS, where I recruited for IT.', 'In 2023, I started creating HR content on my own. I explain what I learned from the inside: CVs, ATS software and applications.', 'Today I work on both sides. I help talent present what they can do. I help companies show who they are.'],
     'numbers_title' => 'In numbers',
-    'n_linkedin' => 'followers on LinkedIn',
-    'n_instagram' => 'followers on Instagram',
-    'n_clubs' => 'university clubs managed with Tunivisions',
-    'n_since' => 'my start in recruitment',
-    'do_title' => 'What I can do <em>for you</em>',
+    'numbers' => [
+        ['value' => '29 000+', 'label' => 'followers on LinkedIn'],
+        ['value' => '{instagram}', 'label' => 'followers on Instagram'],
+        ['value' => '150', 'label' => 'university clubs managed with Tunivisions'],
+        ['value' => '2021', 'label' => 'my start in recruitment'],
+    ],
+    'do_title' => 'What I can do *for you*',
     'companies' => [
         'title' => 'Companies',
         'lead' => 'Get known by the talent you are looking for.',
@@ -29,7 +30,7 @@ return [
         'items' => ['Advice on CVs, ATS software and applications', 'Workshops and learning materials', 'Free tools to create and test your CV'],
         'cta' => 'Create my CV',
     ],
-    'path_title' => 'My <em>career path</em>',
+    'path_title' => 'My *career path*',
     'path' => [
         [
             'dates' => 'Jul 2023 – present',
@@ -67,7 +68,7 @@ return [
             'text' => 'Smart system for public transport.',
         ],
     ],
-    'media_title' => 'Projects <em>and media</em>',
+    'media_title' => 'Projects *and media*',
     'media' => [
         [
             'dates' => '',

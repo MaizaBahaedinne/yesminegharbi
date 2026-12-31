@@ -72,4 +72,41 @@
       image.hidden = !image.getAttribute('src');
     });
   });
+
+  // Listes à lignes : ajouter, déplacer, supprimer
+  document.querySelectorAll('[data-repeat]').forEach(function (list) {
+    const items = list.querySelector('[data-items]');
+    let next = items.children.length;
+    list.querySelector('[data-add]').addEventListener('click', function () {
+      items.insertAdjacentHTML('beforeend', list.querySelector('template').innerHTML.replaceAll('__i__', next++));
+      items.lastElementChild.querySelector('input').focus();
+      list.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    items.addEventListener('click', function (event) {
+      const button = event.target.closest('button');
+      const row = event.target.closest('.a-row');
+      if (!button || !row) return;
+      if ('remove' in button.dataset) {
+        const name = row.querySelector('.a-row-name').textContent;
+        if (!window.confirm('Supprimer « ' + name + ' » ? La suppression est définitive après « Enregistrer ».')) return;
+        row.remove();
+        list.querySelector('[data-add]').focus();
+      } else if (button.dataset.move === '-1' && row.previousElementSibling) {
+        row.previousElementSibling.before(row);
+        button.focus();
+      } else if (button.dataset.move === '1' && row.nextElementSibling) {
+        row.nextElementSibling.after(row);
+        button.focus();
+      }
+      list.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+
+  // Prévenir avant de quitter un long formulaire modifié
+  document.querySelectorAll('form[data-unsaved]').forEach(function (form) {
+    let changed = form.dataset.unsaved === '1';
+    form.addEventListener('change', function () { changed = true; });
+    form.addEventListener('submit', function () { changed = false; });
+    window.addEventListener('beforeunload', function (event) { if (changed) event.preventDefault(); });
+  });
 })();

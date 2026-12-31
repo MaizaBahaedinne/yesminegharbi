@@ -164,6 +164,13 @@ $routes->group('admin', ['filter' => 'adminauth', 'namespace' => 'App\Controller
     $routes->post('partners/(:num)/update','Partners::update/$1',              ['as' => 'admin-partner-update']);
     $routes->post('partners/(:num)/delete','Partners::delete/$1',              ['as' => 'admin-partner-delete']);
 
+    // Page À propos
+    $routes->get('about',                  'About::edit',                     ['as' => 'admin-about']);
+    $routes->get('about/(:alpha)',         'About::edit/$1',                  ['as' => 'admin-about-language']);
+    $routes->post('about/(:alpha)/update', 'About::update/$1',                ['as' => 'admin-about-update']);
+    $routes->post('about/(:alpha)/translate', 'About::translate/$1',          ['as' => 'admin-about-translate']);
+    $routes->post('about/(:alpha)/reset',  'About::reset/$1',                 ['as' => 'admin-about-reset']);
+
     // Newsletter & Messages
     $routes->get('newsletter',           'Newsletter::index',               ['as' => 'admin-newsletter']);
     $routes->post('newsletter/(:num)/delete','Newsletter::delete/$1',       ['as' => 'admin-newsletter-delete']);

@@ -1,22 +1,23 @@
 <?php
 
-/** Page À propos. « logo » : nom du fichier dans public/assets/img/entites (initiales affichées s'il n'existe pas). */
+/** Textes d'origine de la page À propos, remplacés par ceux de l'admin (voir App\Libraries\AboutPage). *mot* = en orange. */
 return [
     'seo_title' => 'Yesmine Gharbi, créatrice de contenu RH à Tunis',
     'seo_description' => 'Ancienne recruteuse IT, Yesmine Gharbi aide les entreprises à développer leur marque employeur et les candidats à avancer. Parcours, réalisations, CV.',
-    'h1' => 'Yesmine Gharbi, <em>créatrice de contenu RH</em>',
+    'h1' => 'Yesmine Gharbi, *créatrice de contenu RH*',
     'role' => 'Employabilité et marque employeur · Tunis, Tunisie',
     'hook' => 'Ancienne recruteuse IT, j’aide les entreprises et les talents à mieux se connecter.',
     'contact' => 'Me contacter',
-    'cv' => 'Télécharger mon CV',
-    'story_title' => 'Mon <em>histoire</em>',
+    'story_title' => 'Mon *histoire*',
     'story' => ['J’ai commencé par l’informatique, à l’ISET de Nabeul. Puis j’ai choisi le recrutement.', 'J’ai appris le métier étape par étape : chercher des profils, mener des entretiens, évaluer, négocier. Chez CRIT, puis chez LYNDATAS, où je recrutais pour l’IT.', 'En 2023, j’ai commencé à créer du contenu RH à mon compte. J’y explique ce que j’ai appris de l’intérieur : le CV, les ATS, la candidature.', 'Aujourd’hui, je travaille des deux côtés. J’aide les talents à présenter ce qu’ils savent faire. J’aide les entreprises à montrer qui elles sont.'],
     'numbers_title' => 'En chiffres',
-    'n_linkedin' => 'abonnés sur LinkedIn',
-    'n_instagram' => 'abonnés sur Instagram',
-    'n_clubs' => 'clubs universitaires gérés avec Tunivisions',
-    'n_since' => 'mes débuts dans le recrutement',
-    'do_title' => 'Ce que je fais <em>pour vous</em>',
+    'numbers' => [
+        ['value' => '29 000+', 'label' => 'abonnés sur LinkedIn'],
+        ['value' => '{instagram}', 'label' => 'abonnés sur Instagram'],
+        ['value' => '150', 'label' => 'clubs universitaires gérés avec Tunivisions'],
+        ['value' => '2021', 'label' => 'mes débuts dans le recrutement'],
+    ],
+    'do_title' => 'Ce que je fais *pour vous*',
     'companies' => [
         'title' => 'Entreprises',
         'lead' => 'Faites connaître votre entreprise aux talents que vous cherchez.',
@@ -29,7 +30,7 @@ return [
         'items' => ['Conseils sur le CV, les ATS et la candidature', 'Ateliers et supports pédagogiques', 'Outils gratuits pour créer et tester votre CV'],
         'cta' => 'Créer mon CV',
     ],
-    'path_title' => 'Mon <em>parcours</em>',
+    'path_title' => 'Mon *parcours*',
     'path' => [
         [
             'dates' => 'Juil. 2023 – aujourd’hui',
@@ -67,7 +68,7 @@ return [
             'text' => 'Système intelligent pour les transports en commun.',
         ],
     ],
-    'media_title' => 'Réalisations <em>et médias</em>',
+    'media_title' => 'Réalisations *et médias*',
     'media' => [
         [
             'dates' => '',

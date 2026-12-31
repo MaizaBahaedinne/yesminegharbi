@@ -17,10 +17,10 @@ class SettingsModel extends Model
     protected $updatedField     = 'updated_at';
     protected $createdField     = '';
 
-    /** Retourne toutes les settings sous forme clé => valeur */
+    /** Retourne les settings sous forme clé => valeur, sans les textes de la page À propos (App\Libraries\AboutPage). */
     public function getAll(): array
     {
-        $rows = $this->findAll();
+        $rows = $this->notLike('key', 'about_', 'after')->findAll();
         $out  = [];
         foreach ($rows as $r) {
             $out[$r['key']] = $r['value'];

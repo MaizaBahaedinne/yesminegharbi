@@ -1,19 +1,18 @@
 <?php
-/** Page À propos : CV en ligne. Textes dans app/Language/{fr,en,ar}/About.php. */
-$t        = static fn (string $key) => lang('About.' . $key);
+/** Page À propos : CV en ligne. Contenu : App\Libraries\AboutPage (admin/about). Une liste vide masque sa partie. */
+use App\Libraries\AboutPage;
+
+$t        = static fn (string $key) => $about[$key];
+$title    = static fn (string $key): string => AboutPage::accent($about[$key]);
 $email    = trim((string) ($settings['email'] ?? '')) ?: 'yesminegharbipro@gmail.com';
 $linkedin = trim((string) ($settings['linkedin_url'] ?? '')) ?: 'https://www.linkedin.com/in/yesmine-gharbi/';
-$cvUrl    = base_url('assets/cv/cv-yesmine-gharbi-' . service('request')->getLocale() . '.pdf');
-$numbers  = array_filter([
-    ['29 000+', $t('n_linkedin')],
-    [$settings['instagram_followers'] ?? '', $t('n_instagram')],
-    ['150', $t('n_clubs')],
-    ['2021', $t('n_since')],
-], static fn (array $n): bool => $n[0] !== '');
+$numbers  = AboutPage::numbers($about, $settings);
+$photo    = AboutPage::photo();
+[$width, $height] = @getimagesize(FCPATH . $photo) ?: [707, 1052];
 $person = [
     '@context' => 'https://schema.org', '@type' => 'Person', 'name' => 'Yesmine Gharbi',
     'jobTitle' => 'HR Content Creator', 'description' => $t('hook'), 'url' => site_url('a-propos'),
-    'image' => base_url('assets/img/yesmine-hero.png'), 'email' => 'mailto:' . $email,
+    'image' => base_url($photo), 'email' => 'mailto:' . $email,
     'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Tunis', 'addressCountry' => 'TN'],
     'sameAs' => array_values(array_filter([$linkedin, $settings['instagram_url'] ?? '', $settings['tiktok_url'] ?? '', $settings['facebook_url'] ?? ''])),
     'knowsAbout' => $t('skills'),
@@ -24,39 +23,42 @@ $person = [
 <section class="v-hero a-hero">
   <div class="v-in">
     <div class="v-hero-copy">
-      <h1><?= $t('h1') ?></h1>
+      <h1><?= $title('h1') ?></h1>
       <p class="a-role"><?= esc($t('role')) ?></p>
       <p class="v-lead"><?= esc($t('hook')) ?></p>
       <div class="p-buttons">
         <a href="<?= site_url('contact') ?>" class="btn-primary"><?= esc($t('contact')) ?></a>
-        <a href="<?= $cvUrl ?>" class="btn-secondary" download><?= esc($t('cv')) ?> (PDF)</a>
       </div>
     </div>
-    <div class="v-hero-photo"><img src="<?= base_url('assets/img/yesmine-hero.png') ?>" width="707" height="1052" alt="Yesmine Gharbi" fetchpriority="high"></div>
+    <div class="v-hero-photo"><img src="<?= base_url($photo) ?>" width="<?= $width ?>" height="<?= $height ?>" alt="Yesmine Gharbi" fetchpriority="high"></div>
   </div>
 </section>
 
+<?php if ($t('story')): ?>
 <section class="v-section v-tint">
   <div class="v-in p-story a-story">
-    <h2><?= $t('story_title') ?></h2>
+    <h2><?= $title('story_title') ?></h2>
     <div><?php foreach ($t('story') as $paragraph): ?><p><?= esc($paragraph) ?></p><?php endforeach; ?></div>
   </div>
 </section>
+<?php endif; ?>
 
+<?php if ($numbers): ?>
 <section class="v-about">
   <div class="v-in">
-    <h2 class="sr-only"><?= esc($t('numbers_title')) ?></h2>
+    <h2 class="sr-only"><?= $title('numbers_title') ?></h2>
     <ul class="v-numbers p-numbers">
-      <?php foreach ($numbers as [$number, $label]): ?>
-      <li><strong dir="ltr"><?= esc($number) ?></strong><?= esc($label) ?></li>
+      <?php foreach ($numbers as $number): ?>
+      <li><strong dir="ltr"><?= esc($number['value']) ?></strong><?= esc($number['label']) ?></li>
       <?php endforeach; ?>
     </ul>
   </div>
 </section>
+<?php endif; ?>
 
 <section class="v-section">
   <div class="v-in">
-    <div class="v-head"><h2><?= $t('do_title') ?></h2></div>
+    <div class="v-head"><h2><?= $title('do_title') ?></h2></div>
     <div class="a-offers">
       <?php foreach (['companies' => ['building', 'contact?sujet=collaboration-entreprise'], 'talents' => ['user', 'cv-ats']] as $key => [$icon, $path]): $offer = $t($key); ?>
       <div class="a-offer a-offer-<?= $key ?>">
@@ -71,9 +73,10 @@ $person = [
   </div>
 </section>
 
+<?php if ($t('path')): ?>
 <section class="v-section v-tint" id="parcours">
   <div class="v-in">
-    <div class="v-head"><h2><?= $t('path_title') ?></h2></div>
+    <div class="v-head"><h2><?= $title('path_title') ?></h2></div>
     <ol class="a-path">
       <?php foreach ($t('path') as $step): ?>
       <li>
@@ -89,10 +92,12 @@ $person = [
     </ol>
   </div>
 </section>
+<?php endif; ?>
 
+<?php if ($t('media')): ?>
 <section class="v-about">
   <div class="v-in">
-    <div class="v-head"><h2><?= $t('media_title') ?></h2></div>
+    <div class="v-head"><h2><?= $title('media_title') ?></h2></div>
     <ul class="a-media">
       <?php foreach ($t('media') as $item): ?>
       <li>
@@ -104,19 +109,23 @@ $person = [
     </ul>
   </div>
 </section>
+<?php endif; ?>
 
+<?php if ($t('skills')): ?>
 <section class="v-section">
   <div class="v-in p-story">
-    <h2><?= esc($t('skills_title')) ?></h2>
+    <h2><?= $title('skills_title') ?></h2>
     <ul class="a-skills"><?php foreach ($t('skills') as $skill): ?><li><?= esc($skill) ?></li><?php endforeach; ?></ul>
   </div>
 </section>
+<?php endif; ?>
 
+<?php if ($t('edu') || $t('eng')): ?>
 <section class="v-section v-tint">
   <div class="v-in a-two">
-    <?php foreach (['edu', 'eng'] as $group): ?>
+    <?php foreach (['edu', 'eng'] as $group): if (! $t($group)) { continue; } ?>
     <div>
-      <h2><?= esc($t($group . '_title')) ?></h2>
+      <h2><?= $title($group . '_title') ?></h2>
       <ul class="a-rows">
         <?php foreach ($t($group) as $item): ?>
         <li>
@@ -133,10 +142,11 @@ $person = [
     <?php endforeach; ?>
   </div>
 </section>
+<?php endif; ?>
 
 <section class="v-section a-final">
   <div class="v-in v-split">
-    <h2><?= esc($t('final_title')) ?></h2>
+    <h2><?= $title('final_title') ?></h2>
     <div>
       <p><?= esc($t('final_text')) ?></p>
       <a href="mailto:<?= esc($email) ?>" class="p-mail" dir="ltr"><?= esc($email) ?></a>
