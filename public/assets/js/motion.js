@@ -6,7 +6,7 @@
   const targets = [
     '.v-head', '.v-split > :not(.v-numbers, .v-demo, .p-facts, .p-checks)', '.p-story > *', '.v-numbers li', '.v-demo > div',
     '.v-training', '.v-card', '.p-resource', '.p-news article', '.v-logos li', '.v-quotes figure', '.p-steps li',
-    '.p-offer > *', '.p-reveal > li', '.p-checks li', '.partners-reel-track', '.d-main > *', '.d-extras > div',
+    '.p-offer > *', '.p-reveal > li', '.p-checks li', '.partners-reel-track', '.a-offer', '.a-path li', '.a-media li', '.a-rows li', '.d-main > *', '.d-extras > div',
   ].join(',');
 
   const reveal = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
@@ -95,7 +95,7 @@
 
   document.querySelectorAll('.v-hero, .p-head, .d-hero, .v-about').forEach((band) => {
     band.classList.add('has-glow');
-    const portrait = band.querySelector('.v-portrait img, .v-hero-photo img');
+    const portrait = band.querySelector('.v-hero-photo img');
     band.addEventListener('pointermove', (event) => {
       const box = band.getBoundingClientRect();
       const x = event.clientX - box.left;

@@ -78,4 +78,22 @@ final class VitrineTest extends DatabaseFeatureTestCase
         }
         $model->delete($id, true);
     }
+
+    public function testAboutPageIsAnOnlineCvInThreeLanguages(): void
+    {
+        $shape = static fn (array $a) => array_map(static fn ($v) => is_array($v) ? count($v, COUNT_RECURSIVE) : 1, $a);
+        $fr    = require APPPATH . 'Language/fr/About.php';
+        foreach (['fr', 'en', 'ar'] as $locale) {
+            $text = require APPPATH . "Language/{$locale}/About.php";
+            $this->assertSame($shape($fr), $shape($text));
+            $page = $this->get('a-propos?lang=' . $locale);
+            $page->assertStatus(200);
+            $this->assertSame(1, substr_count($page->getBody(), '<h1'));
+            $page->assertSee('LYNDATAS');
+            $page->assertDontSee('About.');
+            $page->assertDontSee('COMPLÉTER');
+            $this->assertFileExists(FCPATH . "assets/cv/cv-yesmine-gharbi-{$locale}.pdf");
+        }
+        $this->assertLessThanOrEqual(120, count(preg_split('/\s+/u', implode(' ', $fr['story']))));
+    }
 }

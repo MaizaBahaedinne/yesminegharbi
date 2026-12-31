@@ -15,10 +15,9 @@ class Pages extends BaseController
 
     public function apropos(): string
     {
-        $locale = $this->viewData['siteLocale'] ?? 'fr';
         return $this->render('pages/a-propos', [
-            'page_title'       => $locale === 'ar' ? 'من أنا — ياسمين الغربي' : ($locale === 'en' ? 'About — Yesmine Gharbi' : 'À propos — Yesmine Gharbi'),
-            'page_description' => $locale === 'ar' ? 'تعرفوا على مسيرة ياسمين الغربي وفلسفتها ورسالتها في مجال التوظيف وصناعة المحتوى.' : ($locale === 'en' ? 'Learn about Yesmine Gharbi’s background, approach, and work in recruitment and content creation.' : 'Parcours, philosophie et mission de Yesmine Gharbi, spécialiste recrutement et créatrice de contenu.'),
+            'page_title'       => lang('About.seo_title'),
+            'page_description' => lang('About.seo_description'),
             'settings'         => $this->settings(),
         ]);
     }

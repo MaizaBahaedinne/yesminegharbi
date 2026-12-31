@@ -26,7 +26,6 @@
   .site-motion :is(.p-head, .d-hero) .v-in > :nth-child(n+3) { animation-delay: .2s; }
   .site-motion .v-hero-main > .v-panel { animation-delay: .2s; }
   .site-motion .v-hero-photo { animation: m-rise .9s .1s var(--ease) backwards; }
-  .site-motion .v-in > .v-portrait { animation: m-unveil 1s .1s var(--ease) backwards; }
   .site-motion .p-head + .v-section > .v-in { animation: m-rise .75s .25s var(--ease) backwards; }
 
   /* ─── CONTENU QUI APPARAÎT AU DÉFILEMENT ──── */
@@ -68,8 +67,8 @@
     .btn-primary:hover, body > nav .nav-cta:hover { background: var(--rouge); transform: none; }
     .btn-secondary:hover { background: transparent; }
     /* Sur fond noir, le bouton se remplit de blanc. */
-    :is(.v-about, .d-hero) .btn-primary::before { background: #fff; }
-    :is(.v-about, .d-hero) .btn-primary:hover { color: var(--noir); }
+    :is(.v-about, .d-hero, .a-offer-companies, .a-final) .btn-primary::before { background: #fff; }
+    :is(.v-about, .d-hero, .a-offer-companies, .a-final) .btn-primary:hover { color: var(--noir); }
     .btn-primary:hover::after { animation: m-arrow .5s var(--ease); }
     [dir="rtl"] .btn-primary:hover::after { animation-name: m-arrow-rtl; }
   }
@@ -81,7 +80,7 @@
   .has-glow::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .5s; background: radial-gradient(circle 360px at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .6), transparent); }
   .has-glow:is(.v-about, .d-hero)::before { background: radial-gradient(circle 380px at var(--gx, 50%) var(--gy, 50%), rgba(255, 90, 54, .26), transparent); }
   .has-glow.is-lit::before { opacity: 1; }
-  :is(.v-portrait, .v-hero-photo) img { transform: translate(var(--px, 0), var(--py, 0)) scale(1.04); transform-origin: 50% 100%; transition: transform .5s var(--ease); }
+  .v-hero-photo img { transform: translate(var(--px, 0), var(--py, 0)) scale(1.04); transform-origin: 50% 100%; transition: transform .5s var(--ease); }
 
   /* Le point suit la souris et devient une flèche sur les cartes. */
   .m-cursor { position: fixed; z-index: 2000; left: 0; top: 0; width: 60px; height: 60px; margin: -30px; pointer-events: none; opacity: 0; transition: opacity .25s; }
@@ -99,7 +98,6 @@
 @keyframes m-enter { from { opacity: 0; transform: translateY(26px); } }
 @keyframes m-rise { from { opacity: 0; transform: translateY(34px); } }
 @keyframes m-slide { from { opacity: 0; transform: translateY(-40px) scale(.94); } }
-@keyframes m-unveil { from { clip-path: inset(100% 0 0 round 28px); } to { clip-path: inset(0 round 28px); } }
 @keyframes m-drop { from { opacity: 0; transform: translateY(-8px); } }
 @keyframes m-switch { from { opacity: .2; transform: translateY(10px); } }
 @keyframes m-arrow { 45% { opacity: 0; transform: translateX(22px); } 46% { opacity: 0; transform: translateX(-18px); } }
