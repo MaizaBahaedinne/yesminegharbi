@@ -30,59 +30,6 @@
     reveal.observe(element);
   });
 
-  /* ─── Superposition des sections ───────────── */
-  const main = document.getElementById('main');
-  const bands = [...main.children].filter((element) => element.matches('.v-hero, .p-head:not(.p-head-over), .v-about, .v-section, .v-newsletter'));
-  const pairs = [];
-  bands.forEach((band) => {
-    const next = band.nextElementSibling;
-    // Sans marge haute, la section prolonge la précédente : elles restent d'un seul tenant.
-    if (!bands.includes(next) || parseFloat(getComputedStyle(next).paddingTop) < 36) return;
-    band.classList.add('is-pinned');
-    next.classList.add('is-sheet');
-    pairs.push([band, next]);
-  });
-  if (pairs.length) {
-    const nav = document.querySelector('nav.topbar');
-    let queued = false;
-    const cover = () => {
-      queued = false;
-      pairs.forEach(([band, next]) => {
-        const box = band.getBoundingClientRect();
-        const hidden = box.bottom - next.getBoundingClientRect().top;
-        const visible = Math.min(box.height, innerHeight - nav.offsetHeight);
-        band.style.setProperty('--cover', Math.min(Math.max(hidden / visible, 0), 1).toFixed(3));
-      });
-    };
-    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(cover); } };
-    const measure = () => {
-      main.style.setProperty('--nav-top', nav.offsetHeight + 'px');
-      pairs.forEach(([band]) => band.style.setProperty('--h', band.offsetHeight));
-      queue();
-    };
-    const sizes = new ResizeObserver(measure);
-    pairs.forEach(([band]) => sizes.observe(band));
-    addEventListener('resize', measure);
-    addEventListener('scroll', queue, { passive: true });
-    measure();
-
-    // Au clavier ou par un lien d'ancre, une section recouverte doit redevenir visible.
-    const uncover = (element) => {
-      const band = element?.closest('#main > .is-pinned');
-      if (!band || Number(band.style.getPropertyValue('--cover')) < 0.02) return;
-      const inside = element.getBoundingClientRect().top - band.getBoundingClientRect().top;
-      band.style.position = 'relative';
-      const start = band.getBoundingClientRect().top + scrollY;
-      band.style.position = '';
-      scrollTo({ top: start + Math.max(inside - innerHeight / 2, 0) - nav.offsetHeight, behavior: 'instant' });
-    };
-    main.addEventListener('focusin', (event) => { if (event.target.matches(':focus-visible')) uncover(event.target); });
-    document.addEventListener('click', (event) => {
-      const link = event.target.closest('a[href*="#"]');
-      if (link && link.pathname === location.pathname && link.hash.length > 1) requestAnimationFrame(() => uncover(document.getElementById(link.hash.slice(1))));
-    });
-  }
-
   /* ─── Compteurs : le texte d'origine est toujours rétabli ─── */
   const countUp = (element) => {
     const text = element.textContent;

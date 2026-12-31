@@ -28,14 +28,7 @@
   .site-motion .v-in > .v-portrait { animation: m-unveil 1s .1s var(--ease) backwards; }
   .site-motion .p-head + .v-section > .v-in { animation: m-rise .75s .25s var(--ease) backwards; }
 
-  /* ─── D'UNE SECTION À L'AUTRE ─────────────── */
-  /* Superposition : la section lue se fige, la suivante glisse par-dessus.
-     motion.js pose .is-pinned / .is-sheet, --h (hauteur) et --cover (0 à 1). */
-  #main > .is-pinned { position: sticky; top: min(var(--nav-top, 72px), calc(100svh - var(--h) * 1px)); }
-  #main > .is-sheet { box-shadow: 0 -18px 44px rgba(17, 17, 17, .16); }
-  #main > .is-sheet:not(.is-pinned, .has-glow) { position: relative; }
-  #main > .v-section:not(.v-tint) { background: var(--beige); }
-  #main > .is-pinned > .v-in { opacity: calc(1 - var(--cover, 0) * .65); scale: calc(1 - var(--cover, 0) * .06); transform-origin: 50% 100%; }
+  /* ─── CONTENU QUI APPARAÎT AU DÉFILEMENT ──── */
   .rv { opacity: 0; }
   .rv.in { opacity: 1; animation: m-rise .75s var(--rv-delay, 0s) var(--ease) backwards; }
   .v-demo-cv.rv.in { animation-name: m-slide; }
@@ -99,7 +92,7 @@
   [dir="rtl"] .m-cursor svg { transform: scaleX(-1); }
 }
 
-@media print { .rv, .v-in { opacity: 1 !important; } #main > .is-pinned { position: static; } .m-cursor { display: none; } }
+@media print { .rv { opacity: 1 !important; } .m-cursor { display: none; } }
 
 @keyframes m-leave { to { opacity: 0; transform: translateY(-14px); } }
 @keyframes m-enter { from { opacity: 0; transform: translateY(26px); } }
